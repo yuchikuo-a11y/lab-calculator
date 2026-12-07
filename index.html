@@ -176,6 +176,16 @@
   </div>
 
   <div class="card">
+    <h2>訓練強度心跳計算過程</h2>
+    <p class="hint">以上方輸入的年齡與休息心跳數計算，強度以 60% 為例。</p>
+    <div class="formula">1. 最大心跳數 = 220 − 年齡 = <strong id="stepMax">—</strong> 次/分鐘
+2. 儲備心跳數 = 最大心跳數 − 休息心跳數 = <strong id="stepRes">—</strong> 次/分鐘
+3. 訓練強度心跳 = 儲備心跳數 × 強度 + 休息心跳數
+   = <strong id="stepRes2">—</strong> × 0.6 + <strong id="stepRest">—</strong>
+   = <strong id="stepTarget">—</strong> 次/分鐘</div>
+  </div>
+
+  <div class="card">
     <h2>各強度對應的目標心跳數</h2>
     <p class="hint">依上方「運動強度」區塊的年齡與休息心跳數計算。</p>
     <table>
@@ -420,9 +430,16 @@ function calcStep() {
     const body = $('hr2Table');
     if (age === null || rest === null) {
       body.innerHTML = '<tr><td colspan="3">請先在上方輸入年齡與休息心跳數</td></tr>';
+      ['stepMax', 'stepRes', 'stepRes2', 'stepRest', 'stepTarget'].forEach(id => $(id).textContent = '—');
       return;
     }
-    const reserve = 220 - age - rest;
+    const maxHR = 220 - age;
+    const reserve = maxHR - rest;
+    $('stepMax').textContent = maxHR;
+    $('stepRes').textContent = reserve;
+    $('stepRes2').textContent = reserve;
+    $('stepRest').textContent = rest;
+    $('stepTarget').textContent = Math.round(reserve * 0.6 + rest);
     body.innerHTML = '';
     for (let p = 30; p <= 95; p += 5) {
       const tr = document.createElement('tr');
