@@ -387,7 +387,7 @@ function calcHR() {
   if (age === null || rest === null) { $('hrOut').innerHTML = '請輸入年齡與休息心跳'; $('zoneOut').innerHTML = '請先輸入年齡與休息心跳'; return; }
   const max = 220 - age;
   const hrr = max - rest;
-  $('hrOut').innerHTML = row('最大心跳數 = 220 − 年齡', fmt(max, 0) + ' 次/分鐘') + row('儲備心跳數', fmt(hrr, 0) + ' 次/分鐘');
+  $('hrOut').innerHTML = row('最大心跳數 = 220 − 年齡', fmt(max, 0) + ' 次/分鐘') + row('儲備心跳數', fmt(hrr, 0) + ' 次/分鐘') + row('訓練強度心跳', Math.round(hrr * 0.6 + rest) + ' 次/分鐘（60%）');
   const zone = p => Math.round(hrr * p + rest);
   const rows = [40, 50, 60, 85].map(p => `<tr class="${p===60||p===85?'hl':''}"><td>${p}%</td><td>${zone(p/100)}</td></tr>`).join('');
   $('zoneOut').innerHTML =
