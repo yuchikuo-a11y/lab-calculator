@@ -121,7 +121,7 @@
 
   <div class="card">
     <h2>II. 利用體圍測量法評估體脂肪百分比（女性） <span class="tag">Girth</span></h2>
-    <p class="hint">常數 A–D 請依表單所附查表值輸入；公式為 BD = A − B − C + D，體脂 = 495 ÷ BD − 450。</p>
+    <p class="hint">依序輸入上臂圍（A）、年齡（B）、臀圍（C）、手腕圍（D）；公式為 BD = A − B − C + D，體脂 = 495 ÷ BD − 450。</p>
     <div class="grid">
       <label>上臂圍<input id="gA" type="number" step="any"></label>
       <label>年齡<input id="gB" type="number" step="any"></label>
@@ -391,7 +391,7 @@ document.querySelectorAll('.s7').forEach(e => e.addEventListener('input', calcSk
 // ---------- girth (female) ----------
 function calcGirth() {
   const A = v('gA'), B = v('gB'), C = v('gC'), D = v('gD');
-  if ([A, B, C, D].some(x => x === null)) { $('gOut').innerHTML = '請輸入常數 A–D'; return; }
+  if ([A, B, C, D].some(x => x === null)) { $('gOut').innerHTML = '請輸入上臂圍、年齡、臀圍與手腕圍'; return; }
   const bd = A - B - C + D;
   const bf = 495/bd - 450;
   $('gOut').innerHTML =
