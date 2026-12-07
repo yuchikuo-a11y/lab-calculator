@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>运动心率与训练强度计算器</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+    background: #f1f5fb; color: #1e293b; margin: 0; padding: 24px;
+  }
+  .card {
+    max-width: 760px; margin: 0 auto; background: #fff;
+    border: 1px solid #d6e0ef; border-radius: 12px; padding: 24px;
+  }
+  h1 { font-size: 20px; margin: 0 0 4px; color: #1e3a8a; }
+  .sub { font-size: 13px; color: #64748b; margin-bottom: 20px; }
+  h2 { font-size: 16px; margin: 24px 0 10px; color: #1e3a8a; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  label { display: block; font-size: 14px; margin-bottom: 6px; color: #334155; }
+  select {
+    width: 100%; padding: 10px; font-size: 15px; border: 1px solid #cbd5e1;
+    border-radius: 8px; background: #fff;
+  }
+  .result {
+    margin-top: 16px; background: #eef4ff; border: 1px solid #c7d9f5;
+    border-radius: 10px; padding: 16px;
+  }
+  .row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 15px; }
+  .row strong { font-size: 18px; color: #1d4ed8; }
+  .target { font-size: 28px; font-weight: 700; color: #1d4ed8; text-align: center; margin: 8px 0; }
+  .formula { font-size: 12px; color: #64748b; margin-top: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 8px; border-bottom: 1px solid #e2e8f0; text-align: center; }
+  th { background: #f8fafc; color: #334155; }
+  tr.current td { background: #dbeafe; font-weight: 700; }
+  @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>运动心率与训练强度计算器</h1>
+  <div class="sub">公式：最大心率 = 220 − 年龄；储备心率 = 最大心率 − 休息心率；目标心率 = 储备心率 × 强度 + 休息心率</div>
+
+  <div class="grid">
+    <div>
+      <label for="age">年龄（岁）</label>
+      <select id="age"></select>
+    </div>
+    <div>
+      <label for="rest">休息心率（次/分钟）</label>
+      <select id="rest"></select>
+    </div>
+    <div style="grid-column: 1 / -1;">
+      <label for="intensity">训练强度（%）</label>
+      <select id="intensity"></select>
+    </div>
+  </div>
+
+  <div class="result">
+    <div class="row"><span>最大心率</span><strong id="maxHR">—</strong></div>
+    <div class="row"><span>储备心率</span><strong id="reserveHR">—</strong></div>
+    <div class="target" id="targetHR">—</div>
+    <div style="text-align:center; font-size:14px; color:#334155;" id="zoneLabel"></div>
+  </div>
+
+  <h2>各强度对应的目标心率</h2>
+  <table>
+    <thead>
+      <tr><th>强度</th><th>目标心率（次/分钟）</th><th>强度等级</th></tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+  </table>
+</div>
+
+<script>
+  const ageSel = document.getElementById('age');
+  const restSel = document.getElementById('rest');
+  const intSel = document.getElementById('intensity');
+
+  function fill(sel, from, to, step, defVal, suffix) {
+    for (let v = from; v <= to; v += step) {
+      const o = document.createElement('option');
+      o.value = v;
+      o.textContent = v + (suffix || '');
+      if (v === defVal) o.selected = true;
+      sel.appendChild(o);
+    }
+  }
+  fill(ageSel, 10, 90, 1, 50, ' 岁');
+  fill(restSel, 40, 100, 1, 60, ' 次/分钟');
+  fill(intSel, 30, 95, 5, 60, ' %');
+
+  function zoneOf(p) {
+    if (p < 40) return '极轻（恢复）';
+    if (p < 55) return '极轻';
+    if (p < 70) return '轻度';
+    if (p < 85) return '中等';
+    return '高强度';
+  }
+
+  function calc() {
+    const age = +ageSel.value;
+    const rest = +restSel.value;
+    const pct = +intSel.value;
+    const maxHR = 220 - age;
+    const reserve = maxHR - rest;
+    const target = Math.round(reserve * pct / 100 + rest);
+
+    document.getElementById('maxHR').textContent = maxHR + ' 次/分钟';
+    document.getElementById('reserveHR').textContent = reserve + ' 次/分钟';
+    document.getElementById('targetHR').textContent = target + ' 次/分钟';
+    document.getElementById('zoneLabel').textContent = '强度 ' + pct + '%（' + zoneOf(pct) + '）';
+
+    const body = document.getElementById('tableBody');
+    body.innerHTML = '';
+    for (let p = 30; p <= 95; p += 5) {
+      const hr = Math.round(reserve * p / 100 + rest);
+      const tr = document.createElement('tr');
+      if (p === pct) tr.className = 'current';
+      tr.innerHTML = '<td>' + p + '%</td><td>' + hr + '</td><td>' + zoneOf(p) + '</td>';
+      body.appendChild(tr);
+    }
+  }
+
+  [ageSel, restSel, intSel].forEach(s => s.addEventListener('change', calc));
+  calc();
+</script>
+</body>
+</html>
