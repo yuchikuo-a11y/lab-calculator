@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>运动生理实验计算器</title>
+<style>
+  :root { --bg:#f5f7fb; --card:#fff; --ink:#1d2433; --muted:#667085; --accent:#2563eb; --line:#e3e8f0; --ok:#15803d; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; background:var(--bg); color:var(--ink); line-height:1.6; }
+  header { background:#1e3a8a; color:#fff; padding:20px 16px; }
+  header h1 { margin:0; font-size:1.4rem; }
+  header p { margin:4px 0 0; opacity:.85; font-size:.9rem; }
+  nav { display:flex; flex-wrap:wrap; gap:8px; padding:12px 16px; background:#fff; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:5; }
+  nav button { border:1px solid var(--line); background:#fff; padding:8px 14px; border-radius:999px; cursor:pointer; font-size:.95rem; color:var(--ink); }
+  nav button.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+  main { max-width:960px; margin:0 auto; padding:16px; }
+  section.tab { display:none; }
+  section.tab.active { display:block; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; margin-bottom:16px; }
+  .card h2 { margin:0 0 4px; font-size:1.1rem; }
+  .card h3 { margin:16px 0 6px; font-size:1rem; color:#334155; }
+  .hint { color:var(--muted); font-size:.88rem; margin:0 0 12px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px 14px; }
+  label { display:flex; flex-direction:column; font-size:.9rem; color:#344054; gap:4px; }
+  input, select { font:inherit; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; background:#fff; width:100%; }
+  input:focus, select:focus { outline:2px solid #93c5fd; border-color:var(--accent); }
+  .result { margin-top:14px; padding:12px 14px; background:#eff6ff; border-radius:10px; border:1px solid #bfdbfe; }
+  .result .row { display:flex; justify-content:space-between; gap:12px; padding:3px 0; flex-wrap:wrap; }
+  .result strong { color:#1e3a8a; }
+  .big { font-size:1.25rem; font-weight:700; color:var(--ok); }
+  .warn { color:#b45309; font-size:.88rem; margin-top:8px; }
+  table { width:100%; border-collapse:collapse; font-size:.92rem; margin-top:8px; }
+  th, td { border:1px solid var(--line); padding:6px 8px; text-align:center; }
+  th { background:#f8fafc; }
+  tr.hl td { background:#fef9c3; }
+  .formula { font-family: ui-monospace, Menlo, Consolas, monospace; background:#f1f5f9; padding:8px 10px; border-radius:8px; font-size:.88rem; overflow-x:auto; white-space:pre-wrap; }
+  .tag { display:inline-block; font-size:.75rem; background:#e0e7ff; color:#3730a3; padding:1px 8px; border-radius:999px; margin-left:6px; vertical-align:middle; }
+  footer { text-align:center; color:var(--muted); font-size:.82rem; padding:20px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>运动生理实验计算器</h1>
+  <p>身体组成 · 心肺耐力 · 皮脂厚度公式（依实验表单 4B、6D 与公式表整理）</p>
+</header>
+
+<nav>
+  <button class="active" data-tab="t1">4B 身体组成</button>
+  <button data-tab="t2">6D 心肺耐力</button>
+  <button data-tab="t3">公式速查</button>
+</nav>
+
+<main>
+
+<!-- ================= 4B ================= -->
+<section id="t1" class="tab active">
+
+  <div class="card">
+    <h2>学生资料</h2>
+    <p class="hint">所有计算在浏览器内完成，数据不会上传。</p>
+    <div class="grid">
+      <label>姓名<input id="name" type="text"></label>
+      <label>日期<input id="date" type="date"></label>
+      <label>性别
+        <select id="sex"><option value="M">男性</option><option value="F">女性</option></select>
+      </label>
+      <label>年龄（岁）<input id="age" type="number" min="1" step="1"></label>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>I. 皮脂厚度评估体脂肪 <span class="tag">Skinfold</span></h2>
+    <p class="hint">方法选择：表单的 3 点式，或公式表中的 7 点式。</p>
+    <div class="grid">
+      <label>测量方法
+        <select id="skMethod">
+          <option value="3">3 点式（表单）</option>
+          <option value="7">7 点式（公式表）</option>
+        </select>
+      </label>
+      <label>计算公式
+        <select id="skEq">
+          <option value="siri">Siri：495 ÷ BD − 450</option>
+          <option value="brozek">Brozek：457 ÷ BD − 414.2</option>
+        </select>
+      </label>
+    </div>
+
+    <div id="sk3" class="grid" style="margin-top:12px">
+      <div style="grid-column:1/-1;font-weight:600;color:#334155">男性：胸部、腹部、大腿（mm）｜女性：肱三头肌、腸骨上方、大腿（mm）</div>
+      <label>第一部位 (mm)<input id="s3a" type="number" step="0.1" min="0"></label>
+      <label>第二部位 (mm)<input id="s3b" type="number" step="0.1" min="0"></label>
+      <label>大腿 (mm)<input id="s3c" type="number" step="0.1" min="0"></label>
+    </div>
+
+    <div id="sk7" class="grid" style="margin-top:12px;display:none">
+      <label>胸肌 (mm)<input class="s7" type="number" step="0.1" min="0"></label>
+      <label>中腋线 (mm)<input class="s7" type="number" step="0.1" min="0"></label>
+      <label>肱三头肌 (mm)<input class="s7" type="number" step="0.1" min="0"></label>
+      <label>肩胛下 (mm)<input class="s7" type="number" step="0.1" min="0"></label>
+      <label>腹部 (mm)<input class="s7" type="number" step="0.1" min="0"></label>
+      <label>髂骨上方 (mm)<input class="s7" type="number" step="0.1" min="0"></label>
+      <label>大腿 (mm)<input class="s7" type="number" step="0.1" min="0"></label>
+    </div>
+
+    <div class="result" id="skOut">请输入数据</div>
+  </div>
+
+  <div class="card">
+    <h2>II. 体围测量法（女性） <span class="tag">Girth</span></h2>
+    <p class="hint">常数 A–D 请依表单所附查表值输入；公式为 BD = A − B − C + D，体脂 = 495 ÷ BD − 450。</p>
+    <div class="grid">
+      <label>常数 A<input id="gA" type="number" step="any"></label>
+      <label>常数 B<input id="gB" type="number" step="any"></label>
+      <label>常数 C<input id="gC" type="number" step="any"></label>
+      <label>常数 D<input id="gD" type="number" step="any"></label>
+    </div>
+    <div class="result" id="gOut">请输入常数</div>
+  </div>
+
+  <div class="card">
+    <h2>III. 身体质量指数 BMI</h2>
+    <div class="grid">
+      <label>体重 (kg)<input id="bmiKg" type="number" step="0.1" min="0"></label>
+      <label>身高 (cm)<input id="bmiCm" type="number" step="0.1" min="0"></label>
+      <label>体重 (磅 lb)<input id="bmiLb" type="number" step="0.1" min="0"></label>
+      <label>身高 (英寸 in)<input id="bmiIn" type="number" step="0.1" min="0"></label>
+    </div>
+    <div class="result" id="bmiOut">请输入体重与身高</div>
+    <table>
+      <thead><tr><th>BMI</th><th>罹病率</th><th>等级</th></tr></thead>
+      <tbody id="bmiTable">
+        <tr><td>&lt; 20.00</td><td>中–很高</td><td>体重过轻</td></tr>
+        <tr><td>20.00–21.99</td><td>低</td><td>理想范围</td></tr>
+        <tr><td>22.00–24.99</td><td>很低</td><td>理想范围</td></tr>
+        <tr><td>25.00–26.99</td><td>低</td><td>体重过重</td></tr>
+        <tr><td>27.00–29.99</td><td>中</td><td>体重过重</td></tr>
+        <tr><td>30.00–39.99</td><td>高</td><td>肥胖</td></tr>
+        <tr><td>≥ 40.00</td><td>很高</td><td>肥胖</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>IV. 理想体重（RBW）计算</h2>
+    <p class="hint">RBW = LBM ÷ (1.0 − DFP)，LBM = 体重 − 脂肪重。DFP 可输入 25 表示 25%（表单注明 25% = 0.25）。</p>
+    <div class="grid">
+      <label>体重 BW (kg)<input id="rbwBW" type="number" step="0.1" min="0"></label>
+      <label>现在体脂肪 %F<input id="rbwBF" type="number" step="0.1" min="0" max="100"></label>
+      <label>期望体脂肪 DFP (%)<input id="rbwDFP" type="number" step="0.1" min="0" max="99"></label>
+    </div>
+    <div class="result" id="rbwOut">请输入数据</div>
+  </div>
+
+</section>
+
+<!-- ================= 6D ================= -->
+<section id="t2" class="tab">
+
+  <div class="card">
+    <h2>I. 运动强度（Intensity）</h2>
+    <div class="grid">
+      <label>年龄（岁）<input id="hrAge" type="number" min="1" step="1"></label>
+      <label>休息心跳数（次/分）<input id="hrRest" type="number" min="20" step="1"></label>
+    </div>
+    <div class="result" id="hrOut">请输入年龄与休息心跳</div>
+    <p class="hint" style="margin-top:12px">最大心跳数 = 220 − 年龄；储备心跳数 = 最大心跳数 − 休息心跳数；训练强度心跳 = 储备心跳数 × 强度 + 休息心跳数。</p>
+  </div>
+
+  <div class="card">
+    <h2>II. 心肺适能评估</h2>
+
+    <h3>1. 1.5 英里跑步测验</h3>
+    <div class="grid">
+      <label>分钟<input id="runMin" type="number" min="0" step="1"></label>
+      <label>秒<input id="runSec" type="number" min="0" max="59" step="1"></label>
+    </div>
+    <div class="result" id="runOut">请输入跑步时间</div>
+
+    <h3>2. 1 英里走路测验</h3>
+    <div class="grid">
+      <label>体重 (磅 lb)<input id="wkW" type="number" min="0" step="0.1"></label>
+      <label>性别
+        <select id="wkG"><option value="1">男性</option><option value="0">女性</option></select>
+      </label>
+      <label>时间：分钟<input id="wkMin" type="number" min="0" step="1"></label>
+      <label>时间：秒<input id="wkSec" type="number" min="0" max="59" step="1"></label>
+      <label>心跳数 HR（次/分）<input id="wkHR" type="number" min="0" step="1"></label>
+    </div>
+    <div class="result" id="wkOut">请输入数据</div>
+
+    <h3>3. 登阶测验（Step Test）</h3>
+    <div class="grid">
+      <label>15 秒钟恢复心跳数（次）<input id="stRec" type="number" min="0" step="1"></label>
+      <label>查表所得 VO₂max (ml/kg/min)<input id="stVO2" type="number" min="0" step="0.1"></label>
+    </div>
+    <div class="result" id="stOut">请输入数据</div>
+    <p class="warn">表 6.3 为查表值，本页不内置该表，请于查表后手动填入 VO₂max。</p>
+  </div>
+
+  <div class="card">
+    <h2>III. 心肺耐力训练范围</h2>
+    <p class="hint">表单建议：一般人 60%–85%；老年人、平常不运动或体能较差者，前几周以 40%–50% 为宜。</p>
+    <div id="zoneOut" class="result">请先在上方输入年龄与休息心跳</div>
+  </div>
+
+</section>
+
+<!-- ================= 公式 ================= -->
+<section id="t3" class="tab">
+  <div class="card">
+    <h2>皮脂厚度公式（Jackson-Pollock 与 Brozek / Siri）</h2>
+    <h3>男性 3 点式（胸、腹、大腿）</h3>
+    <div class="formula">BD = 1.10938 − 0.0008267·Σ + 0.0000016·Σ² − 0.0002574·年龄</div>
+    <h3>女性 3 点式（肱三头肌、髂骨上、大腿）</h3>
+    <div class="formula">BD = 1.0994921 − 0.0009929·Σ + 0.0000023·Σ² − 0.0001392·年龄</div>
+    <h3>男性 7 点式</h3>
+    <div class="formula">BD = 1.112 − 0.00043499·Σ + 0.00000055·Σ² − 0.00028826·年龄</div>
+    <h3>女性 7 点式</h3>
+    <div class="formula">BD = 1.097 − 0.00046971·Σ + 0.00000056·Σ² − 0.00012828·年龄</div>
+    <h3>体脂百分比</h3>
+    <div class="formula">Siri：%BF = 495 ÷ BD − 450
+Brozek：%BF = 457 ÷ BD − 414.2</div>
+    <p class="hint">公式表示例：32 岁男性，七点皮脂总和 82 mm，BD ≈ 1.0708，Siri %BF ≈ 12.27%，Brozek %BF ≈ 12.7%。</p>
+  </div>
+  <div class="card">
+    <h2>其他公式</h2>
+    <h3>1.5 英里跑（ACSM）</h3>
+    <div class="formula">VO₂max = 483 ÷ 时间(分钟) + 3.5</div>
+    <h3>1 英里走路（Kline）</h3>
+    <div class="formula">VO₂max = 88.768 − 0.0957·W + 8.892·G − 1.4537·T − 0.1194·HR
+W 体重(磅)，G 男=1 女=0，T 时间(分钟) = 分 + 秒 ÷ 60</div>
+    <h3>运动强度</h3>
+    <div class="formula">最大心跳 = 220 − 年龄
+储备心跳 = 最大心跳 − 休息心跳
+训练心跳 = 储备心跳 × 强度 + 休息心跳</div>
+    <p class="warn">注：部分公式的常数或查表值（如体围法常数、步阶测验表 6.3、适能等级表 6.8）请以教材或讲义为准。</p>
+  </div>
+</section>
+
+</main>
+
+<footer>依运动生理实验表单整理 · 结果仅供教学参考</footer>
+
+<script>
+// ---------- helpers ----------
+const $ = id => document.getElementById(id);
+const v = id => { const x = parseFloat($(id).value); return isNaN(x) ? null : x; };
+const fmt = (x, d = 2) => (x === null || !isFinite(x)) ? '—' : x.toFixed(d);
+const row = (label, val) => `<div class="row"><span>${label}</span><strong>${val}</strong></div>`;
+
+// ---------- tabs ----------
+document.querySelectorAll('nav button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('section.tab').forEach(s => s.classList.remove('active'));
+    btn.classList.add('active');
+    $(btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ---------- skinfold ----------
+function toggleSkinMethod() {
+  const is7 = $('skMethod').value === '7';
+  $('sk3').style.display = is7 ? 'none' : 'grid';
+  $('sk7').style.display = is7 ? 'grid' : 'none';
+  calcSkin();
+}
+function calcSkin() {
+  const age = v('age');
+  const sex = $('sex').value;
+  let sum, bd, lbl;
+  if ($('skMethod').value === '3') {
+    const a = v('s3a'), b = v('s3b'), c = v('s3c');
+    if ([a, b, c, age].some(x => x === null)) { $('skOut').innerHTML = '请输入三个部位的皮脂厚度与年龄'; return; }
+    sum = a + b + c;
+    if (sex === 'M') { bd = 1.10938 - 0.0008267*sum + 0.0000016*sum*sum - 0.0002574*age; lbl = '男性 3 点式'; }
+    else { bd = 1.0994921 - 0.0009929*sum + 0.0000023*sum*sum - 0.0001392*age; lbl = '女性 3 点式'; }
+  } else {
+    const vals = [...document.querySelectorAll('.s7')].map(e => parseFloat(e.value));
+    if (vals.some(isNaN) || age === null) { $('skOut').innerHTML = '请输入七个部位的皮脂厚度与年龄'; return; }
+    sum = vals.reduce((p, c) => p + c, 0);
+    if (sex === 'M') { bd = 1.112 - 0.00043499*sum + 0.00000055*sum*sum - 0.00028826*age; lbl = '男性 7 点式'; }
+    else { bd = 1.097 - 0.00046971*sum + 0.00000056*sum*sum - 0.00012828*age; lbl = '女性 7 点式'; }
+  }
+  const eq = $('skEq').value;
+  const bf = eq === 'siri' ? 495/bd - 450 : 457/bd - 414.2;
+  $('skOut').innerHTML =
+    row('皮脂总和 Σ', fmt(sum, 1) + ' mm') +
+    row('公式', lbl) +
+    row('身体密度 BD', fmt(bd, 4) + ' g/ml') +
+    `<div class="row"><span>体脂百分比（${eq === 'siri' ? 'Siri' : 'Brozek'}）</span><span class="big">${fmt(bf, 2)} %</span></div>`;
+  if (sex === 'M' && $('skMethod').value === '3') {
+    $('skOut').innerHTML += '<div class="warn">注意：表单男性 3 点式为胸、腹、大腿；请确认输入顺序与部位一致。</div>';
+  }
+  calcRBW();
+  return bf;
+}
+['skMethod','skEq','sex','age','s3a','s3b','s3c'].forEach(id => $(id).addEventListener('input', () => { if (id === 'skMethod') toggleSkinMethod(); else calcSkin(); }));
+document.querySelectorAll('.s7').forEach(e => e.addEventListener('input', calcSkin));
+
+// ---------- girth (female) ----------
+function calcGirth() {
+  const A = v('gA'), B = v('gB'), C = v('gC'), D = v('gD');
+  if ([A, B, C, D].some(x => x === null)) { $('gOut').innerHTML = '请输入常数 A–D'; return; }
+  const bd = A - B - C + D;
+  const bf = 495/bd - 450;
+  $('gOut').innerHTML =
+    row('身体密度 BD = A − B − C + D', fmt(bd, 4)) +
+    `<div class="row"><span>体脂百分比</span><span class="big">${fmt(bf, 2)} %</span></div>`;
+}
+['gA','gB','gC','gD'].forEach(id => $(id).addEventListener('input', calcGirth));
+
+// ---------- BMI ----------
+function calcBMI() {
+  let kg = v('bmiKg'), m = v('bmiCm') !== null ? v('bmiCm') / 100 : null;
+  let bmi = null, src = '';
+  if (kg !== null && m !== null) { bmi = kg / (m*m); src = '公制'; }
+  const lb = v('bmiLb'), inch = v('bmiIn');
+  if (bmi === null && lb !== null && inch !== null) { bmi = lb * 705 / (inch*inch); src = '英制（×705）'; }
+  if (bmi === null) { $('bmiOut').innerHTML = '请输入体重与身高'; return; }
+  let grade = bmi < 20 ? '体重过轻' : bmi < 25 ? (bmi < 22 ? '理想范围' : '理想范围') : bmi < 30 ? '体重过重' : '肥胖';
+  if (bmi >= 20 && bmi < 22) grade = '理想范围';
+  if (bmi >= 22 && bmi < 25) grade = '理想范围';
+  $('bmiOut').innerHTML =
+    row('计算方式', src) +
+    `<div class="row"><span>BMI</span><span class="big">${fmt(bmi, 2)}</span></div>` +
+    row('等级', grade);
+  document.querySelectorAll('#bmiTable tr').forEach(tr => tr.classList.remove('hl'));
+  const idx = bmi < 20 ? 0 : bmi < 22 ? 1 : bmi < 25 ? 2 : bmi < 27 ? 3 : bmi < 30 ? 4 : bmi < 40 ? 5 : 6;
+  const trs = document.querySelectorAll('#bmiTable tr');
+  if (trs[idx]) trs[idx].classList.add('hl');
+}
+['bmiKg','bmiCm','bmiLb','bmiIn'].forEach(id => $(id).addEventListener('input', calcBMI));
+
+// ---------- RBW ----------
+function calcRBW() {
+  const bw = v('rbwBW'), bf = v('rbwBF'), dfp = v('rbwDFP');
+  if (bw === null || bf === null) { $('rbwOut').innerHTML = '请输入体重与现在体脂肪'; return; }
+  const fw = bw * bf / 100;
+  const lbm = bw - fw;
+  let html = row('脂肪重 FW', fmt(fw, 2) + ' kg') + row('去脂体重 LBM', fmt(lbm, 2) + ' kg');
+  if (dfp !== null && dfp < 100) {
+    const rbw = lbm / (1 - dfp/100);
+    html += `<div class="row"><span>理想体重 RBW</span><span class="big">${fmt(rbw, 2)} kg</span></div>`;
+  } else {
+    html += '<div class="warn">请输入期望体脂肪 DFP 以计算理想体重</div>';
+  }
+  $('rbwOut').innerHTML = html;
+}
+['rbwBW','rbwBF','rbwDFP'].forEach(id => $(id).addEventListener('input', calcRBW));
+
+// ---------- HR & zones ----------
+function calcHR() {
+  const age = v('hrAge'), rest = v('hrRest');
+  if (age === null || rest === null) { $('hrOut').innerHTML = '请输入年龄与休息心跳'; $('zoneOut').innerHTML = '请先输入年龄与休息心跳'; return; }
+  const max = 220 - age;
+  const hrr = max - rest;
+  $('hrOut').innerHTML = row('最大心跳数 = 220 − 年龄', fmt(max, 0) + ' 次/分') + row('储备心跳数', fmt(hrr, 0) + ' 次/分');
+  const zone = p => Math.round(hrr * p + rest);
+  const rows = [40, 50, 60, 85].map(p => `<tr class="${p===60||p===85?'hl':''}"><td>${p}%</td><td>${zone(p/100)}</td></tr>`).join('');
+  $('zoneOut').innerHTML =
+    `<div class="row"><span>心肺耐力训练范围（60%–85%）</span><strong>${zone(0.6)} – ${zone(0.85)} 次/分</strong></div>` +
+    `<div class="row"><span>老年人或体能较差（40%–50%）</span><strong>${zone(0.4)} – ${zone(0.5)} 次/分</strong></div>` +
+    `<table><thead><tr><th>训练强度</th><th>目标心跳（次/分）</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+['hrAge','hrRest'].forEach(id => $(id).addEventListener('input', () => { calcHR(); }));
+
+// Keep age in sync between the two tabs
+$('age').addEventListener('input', () => { if (!$('hrAge').value) $('hrAge').value = $('age').value; $('hrAge').dispatchEvent(new Event('input')); });
+
+// ---------- run / walk / step ----------
+function calcRun() {
+  const m = v('runMin'), s = v('runSec');
+  if (m === null) { $('runOut').innerHTML = '请输入跑步时间'; return; }
+  const t = m + (s || 0) / 60;
+  const vo2 = 483 / t + 3.5;
+  $('runOut').innerHTML = row('时间', fmt(t, 2) + ' 分钟') + `<div class="row"><span>VO₂max</span><span class="big">${fmt(vo2, 2)} ml/kg/min</span></div>` + '<div class="warn">心肺适能等级请对照表 6.8。</div>';
+}
+function calcWalk() {
+  const W = v('wkW'), G = parseFloat($('wkG').value), HR = v('wkHR'), m = v('wkMin'), s = v('wkSec');
+  if ([W, HR, m].some(x => x === null)) { $('wkOut').innerHTML = '请输入体重、心跳与时间'; return; }
+  const T = m + (s || 0) / 60;
+  const vo2 = 88.768 - 0.0957*W + 8.892*G - 1.4537*T - 0.1194*HR;
+  $('wkOut').innerHTML = row('测验时间 T', fmt(T, 2) + ' 分钟') + `<div class="row"><span>VO₂max</span><span class="big">${fmt(vo2, 2)} ml/kg/min</span></div>` + '<div class="warn">心肺适能等级请对照表 6.8。</div>';
+}
+function calcStep() {
+  const hr = v('stRec'), vo2 = v('stVO2');
+  if (hr === null) { $('stOut').innerHTML = '请输入 15 秒恢复心跳数'; return; }
+  $('stOut').innerHTML = row('换算每分钟恢复心跳（×4）', fmt(hr * 4, 0) + ' 次/分') + (vo2 !== null ? row('VO₂max（手动输入）', fmt(vo2, 1) + ' ml/kg/min') : '');
+}
+['runMin','runSec'].forEach(id => $(id).addEventListener('input', calcRun));
+['wkW','wkG','wkMin','wkSec','wkHR'].forEach(id => $(id).addEventListener('input', calcWalk));
+['stRec','stVO2'].forEach(id => $(id).addEventListener('input', calcStep));
+
+// initial render
+toggleSkinMethod();
+calcGirth();
+calcBMI();
+calcRBW();
+calcHR();
+calcRun();
+calcWalk();
+calcStep();
+</script>
+</body>
+</html>
