@@ -36,7 +36,6 @@
   tr.hl td { background:#fef9c3; }
   .formula { font-family: ui-monospace, Menlo, Consolas, monospace; background:#f1f5f9; padding:8px 10px; border-radius:8px; font-size:.88rem; overflow-x:auto; white-space:pre-wrap; }
   .tag { display:inline-block; font-size:.75rem; background:#e0e7ff; color:#3730a3; padding:1px 8px; border-radius:999px; margin-left:6px; vertical-align:middle; }
-  .hr2-target { font-size:1.6rem; font-weight:700; color:var(--accent); text-align:center; margin:8px 0; }
   footer { text-align:center; color:var(--muted); font-size:.82rem; padding:20px; }
 </style>
 </head>
@@ -184,20 +183,8 @@
   </div>
 
   <div class="card">
-    <h2>目標心跳數計算（下拉選單版）</h2>
-    <p class="hint">選擇年齡、休息心跳數與訓練強度，即可算出目標心跳數與對照表。</p>
-    <div class="grid">
-      <label>年齡（歲）<select id="hr2Age"></select></label>
-      <label>休息心跳數（次/分鐘）<select id="hr2Rest"></select></label>
-      <label style="grid-column:1/-1">訓練強度（%）<select id="hr2Int"></select></label>
-    </div>
-    <div class="result">
-      <div class="row"><span>最大心跳數</span><strong id="hr2Max">—</strong></div>
-      <div class="row"><span>儲備心跳數</span><strong id="hr2Reserve">—</strong></div>
-      <div class="hr2-target" id="hr2Target">—</div>
-      <div style="text-align:center;font-size:.9rem;color:#334155" id="hr2Zone"></div>
-    </div>
-    <h3>各強度對應的目標心跳數</h3>
+    <h2>各強度對應的目標心跳數</h2>
+    <p class="hint">依上方「運動強度」區塊的年齡與休息心跳數計算。</p>
     <table>
       <thead><tr><th>強度</th><th>目標心跳數（次/分鐘）</th><th>強度等級</th></tr></thead>
       <tbody id="hr2Table"></tbody>
@@ -467,38 +454,26 @@ function calcStep() {
 ['wkW','wkG','wkMin','wkSec','wkHR'].forEach(id => $(id).addEventListener('input', calcWalk));
 ['stRec','stVO2'].forEach(id => $(id).addEventListener('input', calcStep));
 
-// ---------- 目標心跳數（下拉選單版，獨立作用域） ----------
+// ---------- 各強度對應的目標心跳數（沿用上方年齡與休息心跳數） ----------
 (function () {
-  const ageS = $('hr2Age'), restS = $('hr2Rest'), intS = $('hr2Int');
-  const addOpts = (sel, from, to, step, def, suffix) => {
-    for (let x = from; x <= to; x += step) sel.add(new Option(x + suffix, x, false, x === def));
-  };
-  addOpts(ageS, 10, 90, 1, 50, ' 歲');
-  addOpts(restS, 40, 100, 1, 60, ' 次/分鐘');
-  addOpts(intS, 30, 95, 5, 60, ' %');
-
   const zoneName = p => p < 40 ? '極輕（恢復）' : p < 55 ? '極輕' : p < 70 ? '輕度' : p < 85 ? '中等' : '高強度';
-
-  function calcTarget() {
-    const age = +ageS.value, rest = +restS.value, pct = +intS.value;
-    const maxHR = 220 - age;
-    const reserve = maxHR - rest;
-    const target = Math.round(reserve * pct / 100 + rest);
-    $('hr2Max').textContent = maxHR + ' 次/分鐘';
-    $('hr2Reserve').textContent = reserve + ' 次/分鐘';
-    $('hr2Target').textContent = target + ' 次/分鐘';
-    $('hr2Zone').textContent = '強度 ' + pct + '%（' + zoneName(pct) + '）';
+  function calcTable() {
+    const age = v('hrAge'), rest = v('hrRest');
     const body = $('hr2Table');
+    if (age === null || rest === null) {
+      body.innerHTML = '<tr><td colspan="3">請先在上方輸入年齡與休息心跳數</td></tr>';
+      return;
+    }
+    const reserve = 220 - age - rest;
     body.innerHTML = '';
     for (let p = 30; p <= 95; p += 5) {
       const tr = document.createElement('tr');
-      if (p === pct) tr.className = 'hl';
       tr.innerHTML = `<td>${p}%</td><td>${Math.round(reserve * p / 100 + rest)}</td><td>${zoneName(p)}</td>`;
       body.appendChild(tr);
     }
   }
-  [ageS, restS, intS].forEach(s => s.addEventListener('change', calcTarget));
-  calcTarget();
+  ['hrAge', 'hrRest'].forEach(id => $(id).addEventListener('input', calcTable));
+  calcTable();
 })();
 
 // initial render
