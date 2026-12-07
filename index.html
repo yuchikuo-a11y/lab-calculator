@@ -171,6 +171,40 @@
     <div class="result" id="rbwOut">請輸入資料</div>
   </div>
 
+  <div class="card">
+    <h2>V. 每日總消耗熱量（TDEE）與目標攝取 <span class="tag">TDEE</span></h2>
+    <p class="hint">依 Mifflin-St Jeor 公式估算基礎代謝率（BMR），再乘上活動係數得到每日總消耗熱量（TDEE），最後加上熱量目標得到每日攝取量。</p>
+    <div class="grid">
+      <label>性別
+        <select id="tdSex"><option value="M">男性 (Mifflin +5)</option><option value="F">女性 (Mifflin −161)</option></select>
+      </label>
+      <label>年齡（歲）<input id="tdAge" type="number" min="1" step="1"></label>
+      <label>身高 (cm)<input id="tdHt" type="number" min="0" step="0.1"></label>
+      <label>目前體重 (kg)<input id="tdWt" type="number" min="0" step="0.1"></label>
+      <label style="grid-column:1/-1">日常活動量係數
+        <select id="tdAct">
+          <option value="1.2">1.20 久坐辦公（幾乎無運動、日步數 &lt; 4,000）</option>
+          <option value="1.375">1.375 輕度活動（每週運動 1–3 天或步行通勤）</option>
+          <option value="1.55" selected>1.55 中度活動（每週重訓／有氧 3–5 天）</option>
+          <option value="1.725">1.725 高度活動（每週高強度訓練 6–7 天）</option>
+          <option value="1.9">1.90 極高活動（體力勞動工作＋每日訓練）</option>
+        </select>
+      </label>
+      <label style="grid-column:1/-1">熱量目標
+        <select id="tdGoal">
+          <option value="-800">極端 −800 kcal/日</option>
+          <option value="-500">標準 −500 kcal/日</option>
+          <option value="-300">溫和 −300 kcal/日</option>
+          <option value="0" selected>維持 0 kcal/日</option>
+          <option value="250">增肌 +250 kcal/日</option>
+        </select>
+      </label>
+    </div>
+    <div class="result" id="tdOut">請輸入資料</div>
+    <p class="warn" id="tdWarn" style="display:none">目標攝取已低於你的基礎代謝率（BMR），可能引發代謝適應、肌肉流失與復胖，請諮詢醫師或合格臨床營養師。</p>
+    <p class="hint" style="margin-top:12px">本計算為運動生理學教學估算，實際代謝受肌肉量、甲狀腺、睡眠與基因影響。腎臟疾病、糖尿病、懷孕哺乳或飲食失調病史者，應諮詢醫師或合格臨床營養師，不宜自行設定極低熱量。</p>
+  </div>
+
 </section>
 
 <!-- ================= 6D ================= -->
@@ -481,8 +515,29 @@ function calcStep() {
   calcTable();
 })();
 
+// ---------- TDEE 與目標攝取（Mifflin-St Jeor） ----------
+function calcTDEE() {
+  const age = v('tdAge'), ht = v('tdHt'), wt = v('tdWt');
+  if ([age, ht, wt].some(x => x === null)) {
+    $('tdOut').innerHTML = '請輸入年齡、身高與體重';
+    $('tdWarn').style.display = 'none';
+    return;
+  }
+  const bmr = 10 * wt + 6.25 * ht - 5 * age + ($('tdSex').value === 'M' ? 5 : -161);
+  const tdee = bmr * parseFloat($('tdAct').value);
+  const intake = tdee + parseFloat($('tdGoal').value);
+  $('tdOut').innerHTML =
+    row('基礎代謝率 BMR（維生最低耗能）', fmt(bmr, 0) + ' kcal/日') +
+    row('每日總消耗熱量 TDEE', fmt(tdee, 0) + ' kcal/日') +
+    `<div class="row"><span>目標每日攝取</span><span class="big">${fmt(intake, 0)} kcal/日</span></div>`;
+  $('tdWarn').style.display = intake < bmr ? 'block' : 'none';
+}
+['tdSex', 'tdAct', 'tdGoal'].forEach(id => $(id).addEventListener('change', calcTDEE));
+['tdAge', 'tdHt', 'tdWt'].forEach(id => $(id).addEventListener('input', calcTDEE));
+
 // initial render
 toggleSkinMethod();
+calcTDEE();
 calcGirth();
 calcBMI();
 calcRBW();
