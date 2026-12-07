@@ -171,6 +171,14 @@
       <label>休息心跳數（次/分鐘）<input id="hrRest" type="number" min="20" step="1"></label>
     </div>
     <div class="result" id="hrOut">請輸入年齡與休息心跳</div>
+
+    <h3>用選單計算（選強度算心跳，或選心跳算強度）</h3>
+    <div class="grid">
+      <label>選擇訓練強度（%）<select id="hrPct"></select></label>
+      <label>選擇目標心跳（次/分鐘）<select id="hrTarget"></select></label>
+    </div>
+    <div class="result" id="hrPick">請先輸入年齡與休息心跳</div>
+
     <p class="hint" style="margin-top:12px">最大心跳數 = 220 − 年齡；儲備心跳數 = 最大心跳數 − 休息心跳數；訓練強度心跳 = 儲備心跳數 × 強度 + 休息心跳數。</p>
   </div>
 
@@ -374,8 +382,43 @@ function calcHR() {
     `<div class="row"><span>心肺耐力訓練範圍（60%–85%）</span><strong>${zone(0.6)} – ${zone(0.85)} 次/分鐘</strong></div>` +
     `<div class="row"><span>老年人或體能較差者（40%–50%）</span><strong>${zone(0.4)} – ${zone(0.5)} 次/分鐘</strong></div>` +
     `<table><thead><tr><th>訓練強度</th><th>目標心跳（次/分鐘）</th></tr></thead><tbody>${rows}</tbody></table>`;
+  syncPick(lastSrc);
 }
 ['hrAge','hrRest'].forEach(id => $(id).addEventListener('input', calcHR));
+
+// ---------- 用選單計算強度與心跳 ----------
+let lastSrc = 'pct';
+(function initPickers() {
+  const pct = $('hrPct'), tgt = $('hrTarget');
+  for (let p = 30; p <= 95; p += 5) pct.add(new Option(p + '%', p));
+  pct.value = 60;
+  for (let b = 20; b <= 220; b++) tgt.add(new Option(b + ' 次/分鐘', b));
+})();
+function syncPick(src) {
+  lastSrc = src;
+  const age = v('hrAge'), rest = v('hrRest');
+  if (age === null || rest === null) { $('hrPick').innerHTML = '請先輸入年齡與休息心跳'; return; }
+  const hrr = 220 - age - rest;
+  if (hrr <= 0) { $('hrPick').innerHTML = '儲備心跳須大於 0，請檢查年齡與休息心跳'; return; }
+  let pct, target;
+  if (src === 'pct') {
+    pct = parseFloat($('hrPct').value);
+    target = Math.round(hrr * pct / 100 + rest);
+    $('hrTarget').value = target;
+  } else {
+    target = parseInt($('hrTarget').value, 10);
+    pct = (target - rest) / hrr * 100;
+    $('hrPct').value = Math.min(95, Math.max(30, Math.round(pct / 5) * 5));
+  }
+  const warn = pct < 0 ? '<div class="warn">目標心跳低於休息心跳，請重新選擇</div>' : '';
+  $('hrPick').innerHTML =
+    row('訓練強度', fmt(pct, 1) + ' %') +
+    `<div class="row"><span>對應目標心跳</span><span class="big">${target} 次/分鐘</span></div>` +
+    row('計算式', `${hrr} × ${fmt(pct / 100, 3)} + ${rest} ≈ ${target}`) +
+    warn;
+}
+$('hrPct').addEventListener('change', () => syncPick('pct'));
+$('hrTarget').addEventListener('change', () => syncPick('hr'));
 $('age').addEventListener('input', () => { if (!$('hrAge').value) { $('hrAge').value = $('age').value; calcHR(); } });
 
 // ---------- run / walk / step ----------
