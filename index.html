@@ -36,12 +36,18 @@
   tr.hl td { background:#fef9c3; }
   .formula { font-family: ui-monospace, Menlo, Consolas, monospace; background:#f1f5f9; padding:8px 10px; border-radius:8px; font-size:.88rem; overflow-x:auto; white-space:pre-wrap; }
   .tag { display:inline-block; font-size:.75rem; background:#e0e7ff; color:#3730a3; padding:1px 8px; border-radius:999px; margin-left:6px; vertical-align:middle; }
+  .crumb { font-size:.8rem; opacity:.75; margin-bottom:6px; }
+  .badge { display:inline-block; font-size:.72rem; letter-spacing:.04em; background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.35); padding:2px 10px; border-radius:999px; margin-bottom:8px; }
+  .eyebrow { display:block; font-size:.75rem; letter-spacing:.08em; color:var(--accent); font-weight:600; text-transform:uppercase; margin-bottom:2px; }
+  .callout { border-left:4px solid #b45309; background:#fff7ed; color:#9a3412; padding:10px 12px; border-radius:8px; font-size:.9rem; margin-top:10px; }
   footer { text-align:center; color:var(--muted); font-size:.82rem; padding:20px; }
 </style>
 </head>
 <body>
 
 <header>
+  <div class="crumb">目錄 / 運動生理 / 實驗計算器</div>
+  <div class="badge">2026 • 更新 2026-12-07</div>
   <h1>運動生理實驗計算器</h1>
   <p>身體組成 ・ 心肺耐力 ・ 皮脂厚度公式（依實驗表單 4B、6D 與公式表整理）</p>
 </header>
@@ -172,7 +178,8 @@
   </div>
 
   <div class="card">
-    <h2>V. 每日總消耗熱量（TDEE）與目標攝取 <span class="tag">TDEE</span></h2>
+    <span class="eyebrow">05 / Bioenergetics • TDEE</span>
+    <h2>每日總消耗熱量（TDEE）與目標攝取 <span class="tag">TDEE</span></h2>
     <p class="hint">依 Mifflin-St Jeor 公式估算基礎代謝率（BMR），再乘上活動係數得到每日總消耗熱量（TDEE），最後加上熱量目標得到每日攝取量。</p>
     <div class="grid">
       <label>性別
@@ -201,7 +208,7 @@
       </label>
     </div>
     <div class="result" id="tdOut">請輸入資料</div>
-    <p class="warn" id="tdWarn" style="display:none">目標攝取已低於你的基礎代謝率（BMR），可能引發代謝適應、肌肉流失與復胖，請諮詢醫師或合格臨床營養師。</p>
+    <div class="callout" id="tdWarn" style="display:none">⚠ 警戒：目標攝取已低於你的基礎代謝率（BMR），可能引發代謝適應、肌肉流失與復胖，請諮詢醫師或合格臨床營養師。</div>
     <p class="hint" style="margin-top:12px">本計算為運動生理學教學估算，實際代謝受肌肉量、甲狀腺、睡眠與基因影響。腎臟疾病、糖尿病、懷孕哺乳或飲食失調病史者，應諮詢醫師或合格臨床營養師，不宜自行設定極低熱量。</p>
   </div>
 
