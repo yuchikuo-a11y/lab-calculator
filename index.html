@@ -169,6 +169,7 @@
     <div class="grid">
       <label>年齡（歲）<input id="hrAge" type="number" min="1" step="1"></label>
       <label>休息心跳數（次/分鐘）<input id="hrRest" type="number" min="20" step="1"></label>
+      <label>訓練強度（%）<select id="hrIntensity"></select></label>
     </div>
     <div class="result" id="hrOut">請輸入年齡與休息心跳</div>
 
@@ -177,11 +178,11 @@
 
   <div class="card">
     <h2>訓練強度心跳計算過程</h2>
-    <p class="hint">以上方輸入的年齡與休息心跳數計算，強度以 60% 為例。</p>
+    <p class="hint">依上方輸入的年齡、休息心跳數與訓練強度計算。</p>
     <div class="formula">1. 最大心跳數 = 220 − 年齡 = <strong id="stepMax">—</strong> 次/分鐘
 2. 儲備心跳數 = 最大心跳數 − 休息心跳數 = <strong id="stepRes">—</strong> 次/分鐘
 3. 訓練強度心跳 = 儲備心跳數 × 強度 + 休息心跳數
-   = <strong id="stepRes2">—</strong> × 0.6 + <strong id="stepRest">—</strong>
+   = <strong id="stepRes2">—</strong> × <strong id="stepPct">—</strong> + <strong id="stepRest">—</strong>
    = <strong id="stepTarget">—</strong> 次/分鐘</div>
   </div>
 
@@ -387,7 +388,7 @@ function calcHR() {
   if (age === null || rest === null) { $('hrOut').innerHTML = '請輸入年齡與休息心跳'; $('zoneOut').innerHTML = '請先輸入年齡與休息心跳'; return; }
   const max = 220 - age;
   const hrr = max - rest;
-  $('hrOut').innerHTML = row('最大心跳數 = 220 − 年齡', fmt(max, 0) + ' 次/分鐘') + row('儲備心跳數', fmt(hrr, 0) + ' 次/分鐘') + row('訓練強度心跳', Math.round(hrr * 0.6 + rest) + ' 次/分鐘（60%）');
+  $('hrOut').innerHTML = row('最大心跳數 = 220 − 年齡', fmt(max, 0) + ' 次/分鐘') + row('儲備心跳數', fmt(hrr, 0) + ' 次/分鐘') + row('訓練強度心跳', Math.round(hrr * (+$('hrIntensity').value) / 100 + rest) + ' 次/分鐘（' + $('hrIntensity').value + '%）');
   const zone = p => Math.round(hrr * p + rest);
   const rows = [40, 50, 60, 85].map(p => `<tr class="${p===60||p===85?'hl':''}"><td>${p}%</td><td>${zone(p/100)}</td></tr>`).join('');
   $('zoneOut').innerHTML =
@@ -396,6 +397,7 @@ function calcHR() {
     `<table><thead><tr><th>訓練強度</th><th>目標心跳（次/分鐘）</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 ['hrAge','hrRest'].forEach(id => $(id).addEventListener('input', calcHR));
+$('hrIntensity').addEventListener('change', calcHR);
 $('age').addEventListener('input', () => { if (!$('hrAge').value) { $('hrAge').value = $('age').value; calcHR(); } });
 
 // ---------- run / walk / step ----------
@@ -439,7 +441,9 @@ function calcStep() {
     $('stepRes').textContent = reserve;
     $('stepRes2').textContent = reserve;
     $('stepRest').textContent = rest;
-    $('stepTarget').textContent = Math.round(reserve * 0.6 + rest);
+    const pct = +$('hrIntensity').value;
+    $('stepPct').textContent = (pct / 100).toFixed(2);
+    $('stepTarget').textContent = Math.round(reserve * pct / 100 + rest);
     body.innerHTML = '';
     for (let p = 30; p <= 95; p += 5) {
       const tr = document.createElement('tr');
@@ -447,6 +451,9 @@ function calcStep() {
       body.appendChild(tr);
     }
   }
+  const intSel = $('hrIntensity');
+  for (let p = 30; p <= 95; p += 5) intSel.add(new Option(p + '%', p, false, p === 60));
+  intSel.addEventListener('change', calcTable);
   ['hrAge', 'hrRest'].forEach(id => $(id).addEventListener('input', calcTable));
   calcTable();
 })();
