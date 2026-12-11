@@ -49,173 +49,18 @@
   <div class="crumb">目錄 / 運動生理 / 實驗計算器</div>
   <div class="badge">2026 • 更新 2026-12-07</div>
   <h1>運動生理實驗計算器</h1>
-  <p>身體組成 ・ 心肺耐力 ・ 皮脂厚度公式（依實驗表單 4B、6D 與公式表整理）</p>
+  <p>心肺耐力 ・ 公式速查（依實驗表單 6D 與公式表整理）</p>
 </header>
 
 <nav>
-  <button class="active" data-tab="t1">4B 身體組成</button>
-  <button data-tab="t2">6D 心肺耐力</button>
+  <button class="active" data-tab="t2">6D 心肺耐力</button>
   <button data-tab="t3">公式速查</button>
 </nav>
 
 <main>
 
-<!-- ================= 4B ================= -->
-<section id="t1" class="tab active">
-
-  <div class="card">
-    <h2>學生資料</h2>
-    <p class="hint">所有計算都在瀏覽器內完成，資料不會上傳。</p>
-    <div class="grid">
-      <label>姓名<input id="name" type="text"></label>
-      <label>日期<input id="date" type="date"></label>
-      <label>性別
-        <select id="sex"><option value="M">男性</option><option value="F">女性</option></select>
-      </label>
-      <label>年齡（歲）<input id="age" type="number" min="1" step="1"></label>
-    </div>
-  </div>
-
-  <div class="card">
-    <h2>I. 利用皮脂厚度評估體脂肪百分比 <span class="tag">Skinfold</span></h2>
-    <p class="hint">可選表單的 3 點式，或七點式。七點式男女皆可計算，部位相同，公式依性別不同。</p>
-    <div class="grid">
-      <label>測量方法
-        <select id="skMethod">
-          <option value="3">3 點式（表單）</option>
-          <option value="7">7 點式（男女皆可）</option>
-        </select>
-      </label>
-      <label>體脂計算公式
-        <select id="skEq">
-          <option value="siri">Siri：495 ÷ BD − 450</option>
-          <option value="brozek">Brozek：457 ÷ BD − 414.2</option>
-        </select>
-      </label>
-    </div>
-
-    <!-- 3 點式 -->
-    <div id="sk3" class="grid" style="margin-top:12px">
-      <div id="sk3hint" style="grid-column:1/-1;font-weight:600;color:#334155"></div>
-      <label id="sk3aLbl">第一部位 (mm)<input id="s3a" type="number" step="0.1" min="0"></label>
-      <label id="sk3bLbl">第二部位 (mm)<input id="s3b" type="number" step="0.1" min="0"></label>
-      <label>大腿 (mm)<input id="s3c" type="number" step="0.1" min="0"></label>
-    </div>
-
-    <!-- 7 點式（男女共用部位） -->
-    <div id="sk7" style="display:none;margin-top:12px">
-      <div style="font-weight:600;color:#334155;margin-bottom:6px">七點式部位（男女相同）：胸肌、中腋線、肱三頭肌、肩胛下、腹部、髂骨上方、大腿</div>
-      <div class="grid">
-        <label>胸肌 (mm)<input class="s7" type="number" step="0.1" min="0"></label>
-        <label>中腋線 (mm)<input class="s7" type="number" step="0.1" min="0"></label>
-        <label>肱三頭肌 (mm)<input class="s7" type="number" step="0.1" min="0"></label>
-        <label>肩胛下 (mm)<input class="s7" type="number" step="0.1" min="0"></label>
-        <label>腹部 (mm)<input class="s7" type="number" step="0.1" min="0"></label>
-        <label>髂骨上方 (mm)<input class="s7" type="number" step="0.1" min="0"></label>
-        <label>大腿 (mm)<input class="s7" type="number" step="0.1" min="0"></label>
-      </div>
-    </div>
-
-    <div class="result" id="skOut">請輸入資料</div>
-  </div>
-
-  <div class="card">
-    <h2>II. 利用體圍測量法評估體脂肪百分比（女性） <span class="tag">Girth</span></h2>
-    <p class="hint">依序輸入上臂圍（A）、年齡（B）、臀圍（C）、手腕圍（D）；公式為 BD = A − B − C + D，體脂 = 495 ÷ BD − 450。</p>
-    <div class="grid">
-      <label>上臂圍<input id="gA" type="number" step="any"></label>
-      <label>年齡<input id="gB" type="number" step="any"></label>
-      <label>臀圍<input id="gC" type="number" step="any"></label>
-      <label>手腕圍<input id="gD" type="number" step="any"></label>
-    </div>
-    <div class="result" id="gOut">請輸入常數</div>
-  </div>
-
-  <div class="card">
-    <h2>II-2. 利用體圍測量法評估體脂肪百分比（男性，Tran 與 Weltman） <span class="tag">Girth</span></h2>
-    <p class="hint">公式出自 Tran 與 Weltman（1988，<em>Human Biology</em>）摘要：體脂% = −47.371817 + 0.57914807 × 腹圍 + 0.25189114 × 臀圍 + 0.21366088 × 髂骨圍 − 0.35595404 × 體重。原始樣本為 21–78 歲男性（N = 532），估計標準誤差約 3.6%。摘要未註明單位，此處以公分與公斤輸入；測量部位的定義請依原文核對。</p>
-    <div class="grid">
-      <label>腹圍 (cm)<input id="twAbd" type="number" step="0.1" min="0"></label>
-      <label>臀圍 (cm)<input id="twHip" type="number" step="0.1" min="0"></label>
-      <label>髂骨圍 (cm)<input id="twIliac" type="number" step="0.1" min="0"></label>
-      <label>體重 (kg)<input id="twWt" type="number" step="0.1" min="0"></label>
-    </div>
-    <div class="result" id="twOut">請輸入資料</div>
-  </div>
-
-  <div class="card">
-    <h2>III. 身體質量指數 BMI</h2>
-    <div class="grid">
-      <label>體重 (公斤)<input id="bmiKg" type="number" step="0.1" min="0"></label>
-      <label>身高 (公分)<input id="bmiCm" type="number" step="0.1" min="0"></label>
-      <label>體重 (磅)<input id="bmiLb" type="number" step="0.1" min="0"></label>
-      <label>身高 (英寸)<input id="bmiIn" type="number" step="0.1" min="0"></label>
-    </div>
-    <div class="result" id="bmiOut">請輸入體重與身高</div>
-    <table>
-      <thead><tr><th>BMI</th><th>罹病率</th><th>等級</th></tr></thead>
-      <tbody id="bmiTable">
-        <tr><td>&lt; 20.00</td><td>中–很高</td><td>體重過輕</td></tr>
-        <tr><td>20.00–21.99</td><td>低</td><td>理想範圍</td></tr>
-        <tr><td>22.00–24.99</td><td>很低</td><td>理想範圍</td></tr>
-        <tr><td>25.00–26.99</td><td>低</td><td>體重過重</td></tr>
-        <tr><td>27.00–29.99</td><td>中</td><td>體重過重</td></tr>
-        <tr><td>30.00–39.99</td><td>高</td><td>肥胖</td></tr>
-        <tr><td>≥ 40.00</td><td>很高</td><td>肥胖</td></tr>
-      </tbody>
-    </table>
-  </div>
-
-  <div class="card">
-    <h2>IV. 理想體重（RBW）計算</h2>
-    <p class="hint">RBW = LBM ÷ (1.0 − DFP)，LBM = 體重 − 脂肪重。DFP 可輸入 25 表示 25%（表單註明 25% = 0.25）。</p>
-    <div class="grid">
-      <label>體重 BW (公斤)<input id="rbwBW" type="number" step="0.1" min="0"></label>
-      <label>現在體脂肪 %F<input id="rbwBF" type="number" step="0.1" min="0" max="100"></label>
-      <label>期望體脂肪 DFP (%)<input id="rbwDFP" type="number" step="0.1" min="0" max="99"></label>
-    </div>
-    <div class="result" id="rbwOut">請輸入資料</div>
-  </div>
-
-  <div class="card">
-    <span class="eyebrow">05 / Bioenergetics • TDEE</span>
-    <h2>每日總消耗熱量（TDEE）與目標攝取 <span class="tag">TDEE</span></h2>
-    <p class="hint">依 Mifflin-St Jeor 公式估算基礎代謝率（BMR），再乘上活動係數得到每日總消耗熱量（TDEE），最後加上熱量目標得到每日攝取量。</p>
-    <div class="grid">
-      <label>性別
-        <select id="tdSex"><option value="M">男性 (Mifflin +5)</option><option value="F">女性 (Mifflin −161)</option></select>
-      </label>
-      <label>年齡（歲）<input id="tdAge" type="number" min="1" step="1"></label>
-      <label>身高 (cm)<input id="tdHt" type="number" min="0" step="0.1"></label>
-      <label>目前體重 (kg)<input id="tdWt" type="number" min="0" step="0.1"></label>
-      <label style="grid-column:1/-1">日常活動量係數
-        <select id="tdAct">
-          <option value="1.2">1.20 久坐辦公（幾乎無運動、日步數 &lt; 4,000）</option>
-          <option value="1.375">1.375 輕度活動（每週運動 1–3 天或步行通勤）</option>
-          <option value="1.55" selected>1.55 中度活動（每週重訓／有氧 3–5 天）</option>
-          <option value="1.725">1.725 高度活動（每週高強度訓練 6–7 天）</option>
-          <option value="1.9">1.90 極高活動（體力勞動工作＋每日訓練）</option>
-        </select>
-      </label>
-      <label style="grid-column:1/-1">熱量目標
-        <select id="tdGoal">
-          <option value="-800">極端 −800 kcal/日</option>
-          <option value="-500">標準 −500 kcal/日</option>
-          <option value="-300">溫和 −300 kcal/日</option>
-          <option value="0" selected>維持 0 kcal/日</option>
-          <option value="250">增肌 +250 kcal/日</option>
-        </select>
-      </label>
-    </div>
-    <div class="result" id="tdOut">請輸入資料</div>
-    <div class="callout" id="tdWarn" style="display:none">⚠ 警戒：目標攝取已低於你的基礎代謝率（BMR），可能引發代謝適應、肌肉流失與復胖，請諮詢醫師或合格臨床營養師。</div>
-    <p class="hint" style="margin-top:12px">本計算為運動生理學教學估算，實際代謝受肌肉量、甲狀腺、睡眠與基因影響。腎臟疾病、糖尿病、懷孕哺乳或飲食失調病史者，應諮詢醫師或合格臨床營養師，不宜自行設定極低熱量。</p>
-  </div>
-
-</section>
-
 <!-- ================= 6D ================= -->
-<section id="t2" class="tab">
+<section id="t2" class="tab active">
 
   <div class="card">
     <h2>I. 運動強度（Intensity of Exercise）</h2>
@@ -341,111 +186,6 @@ document.querySelectorAll('nav button').forEach(btn => {
   });
 });
 
-// ---------- skinfold ----------
-function updateSkinLabels() {
-  const isM = $('sex').value === 'M';
-  $('sk3hint').textContent = isM
-    ? '男性 3 點式部位：胸部、腹部、大腿（mm）'
-    : '女性 3 點式部位：肱三頭肌、髂骨上方、大腿（mm）';
-  $('sk3aLbl').firstChild.textContent = isM ? '胸部 (mm)' : '肱三頭肌 (mm)';
-  $('sk3bLbl').firstChild.textContent = isM ? '腹部 (mm)' : '髂骨上方 (mm)';
-}
-function toggleSkinMethod() {
-  const is7 = $('skMethod').value === '7';
-  $('sk3').style.display = is7 ? 'none' : 'grid';
-  $('sk7').style.display = is7 ? 'block' : 'none';
-  calcSkin();
-}
-function calcSkin() {
-  updateSkinLabels();
-  const age = v('age');
-  const sex = $('sex').value;
-  const eq = $('skEq').value;
-  let sum, bd, lbl;
-  if ($('skMethod').value === '3') {
-    const a = v('s3a'), b = v('s3b'), c = v('s3c');
-    if ([a, b, c, age].some(x => x === null)) { $('skOut').innerHTML = '請輸入三個部位的皮脂厚度與年齡'; return; }
-    sum = a + b + c;
-    if (sex === 'M') { bd = 1.10938 - 0.0008267*sum + 0.0000016*sum*sum - 0.0002574*age; lbl = '男性 3 點式'; }
-    else { bd = 1.0994921 - 0.0009929*sum + 0.0000023*sum*sum - 0.0001392*age; lbl = '女性 3 點式'; }
-  } else {
-    const vals = [...document.querySelectorAll('.s7')].map(e => parseFloat(e.value));
-    if (vals.some(isNaN) || age === null) { $('skOut').innerHTML = '請輸入七個部位的皮脂厚度與年齡'; return; }
-    sum = vals.reduce((p, c) => p + c, 0);
-    if (sex === 'M') { bd = 1.112 - 0.00043499*sum + 0.00000055*sum*sum - 0.00028826*age; lbl = '男性 7 點式'; }
-    else { bd = 1.097 - 0.00046971*sum + 0.00000056*sum*sum - 0.00012828*age; lbl = '女性 7 點式'; }
-  }
-  const bf = eq === 'siri' ? 495/bd - 450 : 457/bd - 414.2;
-  $('skOut').innerHTML =
-    row('皮脂總和 Σ', fmt(sum, 1) + ' mm') +
-    row('公式', lbl) +
-    row('身體密度 BD', fmt(bd, 4) + ' g/ml') +
-    `<div class="row"><span>體脂百分比（${eq === 'siri' ? 'Siri' : 'Brozek'}）</span><span class="big">${fmt(bf, 2)} %</span></div>`;
-  $('rbwBF').value = $('rbwBF').value || fmt(bf, 1);
-  calcRBW();
-}
-['sex','skEq','age','s3a','s3b','s3c'].forEach(id => $(id).addEventListener('input', calcSkin));
-$('skMethod').addEventListener('input', toggleSkinMethod);
-document.querySelectorAll('.s7').forEach(e => e.addEventListener('input', calcSkin));
-
-// ---------- girth (female) ----------
-function calcGirth() {
-  const A = v('gA'), B = v('gB'), C = v('gC'), D = v('gD');
-  if ([A, B, C, D].some(x => x === null)) { $('gOut').innerHTML = '請輸入上臂圍、年齡、臀圍與手腕圍'; return; }
-  const bd = A - B - C + D;
-  const bf = 495/bd - 450;
-  $('gOut').innerHTML =
-    row('身體密度 BD = A − B − C + D', fmt(bd, 4)) +
-    `<div class="row"><span>體脂百分比</span><span class="big">${fmt(bf, 2)} %</span></div>`;
-}
-['gA','gB','gC','gD'].forEach(id => $(id).addEventListener('input', calcGirth));
-
-// ---------- 男性體圍法（Tran 與 Weltman） ----------
-function calcTW() {
-  const a = v('twAbd'), h = v('twHip'), i = v('twIliac'), w = v('twWt');
-  if ([a, h, i, w].some(x => x === null)) { $('twOut').innerHTML = '請輸入腹圍、臀圍、髂骨圍與體重'; return; }
-  const bf = -47.371817 + 0.57914807 * a + 0.25189114 * h + 0.21366088 * i - 0.35595404 * w;
-  $('twOut').innerHTML =
-    `<div class="row"><span>體脂百分比（Tran 與 Weltman）</span><span class="big">${fmt(bf, 2)} %</span></div>` +
-    '<div class="warn">估計標準誤差約 3.6%；單位與測量部位定義請依原文核對。</div>';
-}
-['twAbd', 'twHip', 'twIliac', 'twWt'].forEach(id => $(id).addEventListener('input', calcTW));
-
-// ---------- BMI ----------
-function calcBMI() {
-  const kg = v('bmiKg'), cm = v('bmiCm');
-  const lb = v('bmiLb'), inch = v('bmiIn');
-  let bmi = null, src = '';
-  if (kg !== null && cm !== null) { const m = cm / 100; bmi = kg / (m*m); src = '公制'; }
-  else if (lb !== null && inch !== null) { bmi = lb * 705 / (inch*inch); src = '英制（×705）'; }
-  if (bmi === null) { $('bmiOut').innerHTML = '請輸入體重與身高'; return; }
-  const grade = bmi < 20 ? '體重過輕' : bmi < 25 ? (bmi < 22 ? '理想範圍' : '理想範圍') : bmi < 30 ? '體重過重' : '肥胖';
-  $('bmiOut').innerHTML =
-    row('計算方式', src) +
-    `<div class="row"><span>BMI</span><span class="big">${fmt(bmi, 2)}</span></div>` +
-    row('等級', grade);
-  const idx = bmi < 20 ? 0 : bmi < 22 ? 1 : bmi < 25 ? 2 : bmi < 27 ? 3 : bmi < 30 ? 4 : bmi < 40 ? 5 : 6;
-  document.querySelectorAll('#bmiTable tr').forEach((tr, i) => tr.classList.toggle('hl', i === idx));
-}
-['bmiKg','bmiCm','bmiLb','bmiIn'].forEach(id => $(id).addEventListener('input', calcBMI));
-
-// ---------- RBW ----------
-function calcRBW() {
-  const bw = v('rbwBW'), bf = v('rbwBF'), dfp = v('rbwDFP');
-  if (bw === null || bf === null) { $('rbwOut').innerHTML = '請輸入體重與現在體脂肪'; return; }
-  const fw = bw * bf / 100;
-  const lbm = bw - fw;
-  let html = row('脂肪重 FW', fmt(fw, 2) + ' 公斤') + row('去脂體重 LBM', fmt(lbm, 2) + ' 公斤');
-  if (dfp !== null && dfp < 100) {
-    const rbw = lbm / (1 - dfp/100);
-    html += `<div class="row"><span>理想體重 RBW</span><span class="big">${fmt(rbw, 2)} 公斤</span></div>`;
-  } else {
-    html += '<div class="warn">請輸入期望體脂肪 DFP 以計算理想體重</div>';
-  }
-  $('rbwOut').innerHTML = html;
-}
-['rbwBW','rbwBF','rbwDFP'].forEach(id => $(id).addEventListener('input', calcRBW));
-
 // ---------- HR & zones ----------
 function calcHR() {
   const age = v('hrAge'), rest = v('hrRest');
@@ -462,7 +202,6 @@ function calcHR() {
 }
 ['hrAge','hrRest'].forEach(id => $(id).addEventListener('input', calcHR));
 $('hrIntensity').addEventListener('change', calcHR);
-$('age').addEventListener('input', () => { if (!$('hrAge').value) { $('hrAge').value = $('age').value; calcHR(); } });
 
 // ---------- run / walk / step ----------
 function calcRun() {
@@ -522,32 +261,7 @@ function calcStep() {
   calcTable();
 })();
 
-// ---------- TDEE 與目標攝取（Mifflin-St Jeor） ----------
-function calcTDEE() {
-  const age = v('tdAge'), ht = v('tdHt'), wt = v('tdWt');
-  if ([age, ht, wt].some(x => x === null)) {
-    $('tdOut').innerHTML = '請輸入年齡、身高與體重';
-    $('tdWarn').style.display = 'none';
-    return;
-  }
-  const bmr = 10 * wt + 6.25 * ht - 5 * age + ($('tdSex').value === 'M' ? 5 : -161);
-  const tdee = bmr * parseFloat($('tdAct').value);
-  const intake = tdee + parseFloat($('tdGoal').value);
-  $('tdOut').innerHTML =
-    row('基礎代謝率 BMR（維生最低耗能）', fmt(bmr, 0) + ' kcal/日') +
-    row('每日總消耗熱量 TDEE', fmt(tdee, 0) + ' kcal/日') +
-    `<div class="row"><span>目標每日攝取</span><span class="big">${fmt(intake, 0)} kcal/日</span></div>`;
-  $('tdWarn').style.display = intake < bmr ? 'block' : 'none';
-}
-['tdSex', 'tdAct', 'tdGoal'].forEach(id => $(id).addEventListener('change', calcTDEE));
-['tdAge', 'tdHt', 'tdWt'].forEach(id => $(id).addEventListener('input', calcTDEE));
-
 // initial render
-toggleSkinMethod();
-calcTDEE();
-calcGirth();
-calcBMI();
-calcRBW();
 calcHR();
 calcRun();
 calcWalk();
