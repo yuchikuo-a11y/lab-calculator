@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>運動生理問卷與認知量表</title>
+<style>
+  :root { --bg:#f5f6f2; --card:#fff; --ink:#2e2a26; --muted:#6b6a5e; --accent:#6e715b; --line:#dfe3d2; --ok:#4f6b2e; --head:#4c413c; --leaf:#c1d77b; --thatch:#8a6d3b; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI","Microsoft JhengHei","PingFang TC",sans-serif; background:var(--bg); color:var(--ink); line-height:1.6; }
+  header { background:var(--head); color:#fbfcfe; padding:20px 16px; }
+  header h1 { margin:0; font-size:1.4rem; }
+  header p { margin:4px 0 0; opacity:.85; font-size:.9rem; }
+  nav { display:flex; flex-wrap:wrap; gap:8px; padding:12px 16px; background:#fff; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:5; }
+  nav button { border:1px solid var(--line); background:#fff; padding:8px 14px; border-radius:999px; cursor:pointer; font-size:.95rem; color:var(--ink); }
+  nav button.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+  main { max-width:960px; margin:0 auto; padding:16px; }
+  section.tab { display:none; }
+  section.tab.active { display:block; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; margin-bottom:16px; }
+  .card h2 { margin:0 0 4px; font-size:1.1rem; }
+  .card h3 { margin:16px 0 6px; font-size:1rem; color:#334155; }
+  .hint { color:var(--muted); font-size:.88rem; margin:0 0 12px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px 14px; }
+  label { display:flex; flex-direction:column; font-size:.9rem; color:#344054; gap:4px; }
+  input, select { font:inherit; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; background:#fff; width:100%; }
+  input:focus, select:focus { outline:2px solid #93c5fd; border-color:var(--accent); }
+  .item { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:8px 0; border-bottom:1px dashed var(--line); flex-wrap:wrap; }
+  .item span.q { flex:1; min-width:220px; font-size:.95rem; }
+  .item input[type=number] { width:90px; }
+  .item .opts { display:flex; gap:12px; }
+  .item .opts label { flex-direction:row; align-items:center; gap:4px; }
+  .item .opts input { width:auto; }
+  .result { margin-top:14px; padding:12px 14px; background:#f3f7e8; border-radius:10px; border:1px solid var(--leaf); }
+  .result .row { display:flex; justify-content:space-between; gap:12px; padding:3px 0; flex-wrap:wrap; }
+  .result strong { color:var(--head); }
+  .big { font-size:1.25rem; font-weight:700; color:var(--ok); }
+  .warn { color:var(--thatch); font-size:.88rem; margin-top:8px; }
+  .callout { border-left:4px solid var(--thatch); background:#f8f3e6; color:#5c4a24; padding:10px 12px; border-radius:8px; font-size:.9rem; margin-top:10px; }
+  .tag { display:inline-block; font-size:.75rem; background:#e6ecd2; color:var(--head); padding:1px 8px; border-radius:999px; margin-left:6px; vertical-align:middle; }
+  footer { text-align:center; color:var(--muted); font-size:.82rem; padding:20px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>運動生理問卷與認知量表</h1>
+  <p>MoCA 認知量表（中文台灣版）・PAR-Q 體能活動適應能力問卷・身體活動問卷（IPAQ 短版）</p>
+</header>
+
+<nav>
+  <button class="active" data-tab="t1">MoCA 認知量表</button>
+  <button data-tab="t2">PAR-Q 問卷</button>
+  <button data-tab="t3">身體活動問卷</button>
+</nav>
+
+<main>
+
+<!-- ================= MoCA ================= -->
+<section id="t1" class="tab active">
+
+  <div class="card">
+    <h2>受測者資料</h2>
+    <p class="hint">所有計分都在瀏覽器內完成，資料不會上傳。</p>
+    <div class="grid">
+      <label>姓名<input id="moName" type="text"></label>
+      <label>測驗日期<input id="moDate" type="date"></label>
+      <label>教育年數（年）<input id="moEdu" type="number" min="0" max="30" step="1"></label>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>MoCA 計分 <span class="tag">總分 30</span></h2>
+    <p class="hint">依各題填入得分，超過該題滿分時自動調整為滿分。</p>
+
+    <h3>視覺空間／執行功能 <span class="tag">/5</span> <strong id="sub-vis">—</strong></h3>
+    <div class="item"><span class="q">連線測驗（1→甲→2→乙→3→丙→4→丁→5→戊）</span><input class="mo" data-d="vis" data-max="1" type="number" min="0" max="1" step="1"></div>
+    <div class="item"><span class="q">立方體複製</span><input class="mo" data-d="vis" data-max="1" type="number" min="0" max="1" step="1"></div>
+    <div class="item"><span class="q">畫鐘：輪廓（圓形）</span><input class="mo" data-d="vis" data-max="1" type="number" min="0" max="1" step="1"></div>
+    <div class="item"><span class="q">畫鐘：數字（正確排列）</span><input class="mo" data-d="vis" data-max="1" type="number" min="0" max="1" step="1"></div>
+    <div class="item"><span class="q">畫鐘：指針（指出 11 點 10 分）</span><input class="mo" data-d="vis" data-max="1" type="number" min="0" max="1" step="1"></div>
+
+    <h3>命名 <span class="tag">/3</span> <strong id="sub-nam">—</strong></h3>
+    <div class="item"><span class="q">獅子</span><input class="mo" data-d="nam" data-max="1" type="number" min="0" max="1" step="1"></div>
+    <div class="item"><span class="q">犀牛</span><input class="mo" data-d="nam" data-max="1" type="number" min="0" max="1" step="1"></div>
+    <div class="item"><span class="q">駱駝</span><input class="mo" data-d="nam" data-max="1" type="number" min="0" max="1" step="1"></div>
+
+    <h3>注意力 <span class="tag">/6</span> <strong id="sub-att">—</strong></h3>
+    <div class="item"><span class="q">順序背數（2 1 8 5 4）</span><input class="mo" data-d="att" data-max="1" type="number" min="0" max="1" step="1"></div>
+    <div class="item"><span class="q">倒序背數（7 4 2）</span><input class="mo" data-d="att" data-max="1" type="number" min="0" max="1" step="1"></div>
+    <div class="item"><span class="q">數字敲擊（聽到數字 1 時輕拍一下桌面；錯誤 2 次以上得 0 分）</span><input class="mo" data-d="att" data-max="1" type="number" min="0" max="1" step="1"></div>
+    <div class="item"><span class="q">連續減 7（從 100 開始，正確次數：4–5 次得 3 分、2–3 次得 2 分、1 次得 1 分）</span><input class="mo" data-d="att" data-max="3" type="number" min="0" max="3" step="1"></div>
+
+    <h3>語言 <span class="tag">/3</span> <strong id="sub-lan">—</strong></h3>
+    <div class="item"><span class="q">重複句子 1：我知道今天來幫忙的是小吳</span><input class="mo" data-d="lan" data-max="1" type="number" min="0" max="1" step="1"></div>
+    <div class="item"><span class="q">重複句子 2：當狗在房間時，貓總是躲在桌子下</span><input class="mo" data-d="lan" data-max="1" type="number" min="0" max="1" step="1"></div>
+    <div class="item"><span class="q">流暢度：1 分鐘內說出水果名稱（至少 11 個即得分）</span><input class="mo" data-d="lan" data-max="1" type="number" min="0" max="1" step="1"></div>
+
+    <h3>抽象概念 <span class="tag">/2</span> <strong id="sub-abs">—</strong></h3>
+    <div class="item"><span class="q">火車－腳踏車（交通工具）</span><input class="mo" data-d="abs" data-max="1" type="number" min="0" max="1" step="1"></div>
+    <div class="item"><span class="q">手錶－尺（測量工具）</span><input class="mo" data-d="abs" data-max="1" type="number" min="0" max="1" step="1"></div>
+
+    <h3>延遲回憶（不給提示） <span class="tag">/5</span> <strong id="sub-mem">—</strong></h3>
+    <p class="hint">只計不給提示時答對的字詞；提示後答對不計分。</p>
+    <div class="item"><span class="q">臉孔</span><input class="mo" data-d="mem" data-max="1" type="number" min="0" max="1" step="1"></div>
+    <div class="item"><span class="q">絨布</span><input class="mo" data-d="mem" data-max="1" type="number" min="0" max="1" step="1"></div>
+    <div class="item"><span class="q">教堂</span><input class="mo" data-d="mem" data-max="1" type="number" min="0" max="1" step="1"></div>
+    <div class="item"><span class="q">菊花</span><input class="mo" data-d="mem" data-max="1" type="number" min="0" max="1" step="1"></div>
+    <div class="item"><span class="q">紅色</span><input class="mo" data-d="mem" data-max="1" type="number" min="0" max="1" step="1"></div>
+
+    <h3>定向 <span class="tag">/6</span> <strong id="sub-ori">—</strong></h3>
+    <div class="item"><span class="q">日期</span><input class="mo" data-d="ori" data-max="1" type="number" min="0" max="1" step="1"></div>
+    <div class="item"><span class="q">月份</span><input class="mo" data-d="ori" data-max="1" type="number" min="0" max="1" step="1"></div>
+    <div class="item"><span class="q">年份</span><input class="mo" data-d="ori" data-max="1" type="number" min="0" max="1" step="1"></div>
+    <div class="item"><span class="q">星期</span><input class="mo" data-d="ori" data-max="1" type="number" min="0" max="1" step="1"></div>
+    <div class="item"><span class="q">地點</span><input class="mo" data-d="ori" data-max="1" type="number" min="0" max="1" step="1"></div>
+    <div class="item"><span class="q">城市</span><input class="mo" data-d="ori" data-max="1" type="number" min="0" max="1" step="1"></div>
+
+    <div class="result" id="moOut">請開始填寫各題得分</div>
+    <div class="callout">MoCA 為篩檢工具，結果僅供參考，不能作為診斷依據；如有疑慮，請諮詢專業人員。</div>
+  </div>
+
+</section>
+
+<!-- ================= PAR-Q ================= -->
+<section id="t2" class="tab">
+  <div class="card">
+    <h2>PAR-Q 體能活動適應能力問卷 <span class="tag">7 題</span></h2>
+    <p class="hint">請逐題選擇「是」或「否」。</p>
+    <div id="parq"></div>
+    <div class="result" id="parqOut">請回答所有問題</div>
+    <div class="callout">若有任一題回答「是」，請在開始或增加運動強度前諮詢醫師。本頁採用標準 PAR-Q 文字，若與實體表單有差異，請以表單為準。</div>
+  </div>
+</section>
+
+<!-- ================= IPAQ ================= -->
+<section id="t3" class="tab">
+  <div class="card">
+    <h2>身體活動問卷（IPAQ 短版） <span class="tag">過去七天</span></h2>
+    <p class="hint">不確定或不清楚的題目請留空，計算時以 0 處理。天數請填 0–7；沒有做的活動請填 0。</p>
+
+    <h3>1–2. 劇烈身體活動（費力）</h3>
+    <div class="grid">
+      <label>天數（0–7）<input id="vD" type="number" min="0" max="7" step="1"></label>
+      <label>每天時間：小時<input id="vH" type="number" min="0" max="24" step="1"></label>
+      <label>每天時間：分鐘<input id="vM" type="number" min="0" max="59" step="1"></label>
+    </div>
+
+    <h3>3–4. 中等費力身體活動</h3>
+    <div class="grid">
+      <label>天數（0–7）<input id="mD" type="number" min="0" max="7" step="1"></label>
+      <label>每天時間：小時<input id="mH" type="number" min="0" max="24" step="1"></label>
+      <label>每天時間：分鐘<input id="mM" type="number" min="0" max="59" step="1"></label>
+    </div>
+
+    <h3>5–6. 走路（至少持續 10 分鐘）</h3>
+    <div class="grid">
+      <label>天數（0–7）<input id="wD" type="number" min="0" max="7" step="1"></label>
+      <label>每天時間：小時<input id="wH" type="number" min="0" max="24" step="1"></label>
+      <label>每天時間：分鐘<input id="wM" type="number" min="0" max="59" step="1"></label>
+    </div>
+
+    <h3>7. 坐著的時間（工作天，每天）</h3>
+    <div class="grid">
+      <label>每天：小時<input id="sH" type="number" min="0" max="24" step="1"></label>
+      <label>每天：分鐘<input id="sM" type="number" min="0" max="59" step="1"></label>
+    </div>
+
+    <div class="result" id="ipaqOut">請填寫活動天數與時間</div>
+    <p class="hint" style="margin-top:12px">分級依 IPAQ 資料處理指引，以代謝當量分鐘（MET-min/週）計算：步行 3.3、中等 4.0、劇烈 8.0。本頁為簡化判定，結果僅供參考。</p>
+  </div>
+</section>
+
+</main>
+
+<footer>運動生理實驗問卷 ・ 結果僅供教學參考</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const v = id => { const x = parseFloat($(id).value); return isNaN(x) ? null : x; };
+const row = (label, val) => `<div class="row"><span>${label}</span><strong>${val}</strong></div>`;
+
+// ---------- tabs ----------
+document.querySelectorAll('nav button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('section.tab').forEach(s => s.classList.remove('active'));
+    btn.classList.add('active');
+    $(btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ---------- MoCA ----------
+const MO_DOMAINS = { vis: 5, nam: 3, att: 6, lan: 3, abs: 2, mem: 5, ori: 6 };
+const MO_NAMES = { vis: '視覺空間／執行', nam: '命名', att: '注意力', lan: '語言', abs: '抽象概念', mem: '延遲回憶', ori: '定向' };
+function calcMoCA() {
+  const sub = {}; let total = 0, missing = 0;
+  document.querySelectorAll('.mo').forEach(e => {
+    const max = +e.dataset.max;
+    let x = parseInt(e.value, 10);
+    if (isNaN(x)) { missing++; return; }
+    if (x < 0) x = 0;
+    if (x > max) { x = max; e.value = max; }
+    sub[e.dataset.d] = (sub[e.dataset.d] || 0) + x;
+    total += x;
+  });
+  Object.keys(MO_DOMAINS).forEach(k => $('sub-' + k).textContent = (sub[k] || 0) + ' / ' + MO_DOMAINS[k]);
+  const edu = v('moEdu');
+  const bonus = edu !== null && edu <= 12 ? 1 : 0;
+  const adjusted = Math.min(30, total + bonus);
+  const judge = adjusted >= 26
+    ? '在正常範圍（≥ 26 分）'
+    : '低於 26 分，建議進一步專業評估（僅供參考，非診斷）';
+  $('moOut').innerHTML =
+    row('原始總分', total + ' / 30') +
+    row('教育加分（教育年數 ≤ 12 年加 1 分）', edu === null ? '未填教育年數' : (bonus ? '+1' : '+0')) +
+    `<div class="row"><span>MoCA 總分</span><span class="big">${adjusted} / 30</span></div>` +
+    row('判讀', judge) +
+    (missing > 0 ? `<div class="warn">尚有 ${missing} 題未填寫，目前以已填分數計算。</div>` : '');
+}
+document.querySelectorAll('.mo').forEach(e => e.addEventListener('input', calcMoCA));
+$('moEdu').addEventListener('input', calcMoCA);
+
+// ---------- PAR-Q ----------
+const PARQ = [
+  '醫師是否曾說您有心臟疾病或高血壓？',
+  '您在進行身體活動時是否感到胸痛？',
+  '過去一個月內，您是否曾在沒有進行身體活動時感到胸痛？',
+  '您是否曾因頭暈而失去平衡，或曾失去意識？',
+  '您是否有骨骼或關節問題（例如背部、膝蓋或髖部），且可能因身體活動而惡化？',
+  '醫師目前是否因您的血壓或心臟問題而開立藥物？',
+  '您是否知道還有其他任何理由，不宜進行身體活動？'
+];
+$('parq').innerHTML = PARQ.map((q, i) =>
+  `<div class="item"><span class="q">${i + 1}. ${q}</span>
+    <div class="opts">
+      <label><input type="radio" name="pq${i}" value="yes"> 是</label>
+      <label><input type="radio" name="pq${i}" value="no"> 否</label>
+    </div></div>`).join('');
+function calcPARQ() {
+  let yes = 0, answered = 0;
+  PARQ.forEach((_, i) => {
+    const c = document.querySelector(`input[name="pq${i}"]:checked`);
+    if (c) { answered++; if (c.value === 'yes') yes++; }
+  });
+  if (answered < PARQ.length) { $('parqOut').innerHTML = `已回答 ${answered} / ${PARQ.length} 題，請回答所有問題`; return; }
+  $('parqOut').innerHTML = yes === 0
+    ? '<div class="big">全部回答「否」</div><div class="warn">可開始循序漸進的身體活動；若活動強度增加，仍建議留意身體反應。</div>'
+    : `<div class="big">有 ${yes} 題回答「是」</div><div class="warn">請先諮詢醫師，取得進行身體活動的建議後再開始。</div>`;
+}
+document.querySelectorAll('#parq input[type=radio]').forEach(r => r.addEventListener('change', calcPARQ));
+
+// ---------- IPAQ ----------
+function calcIPAQ() {
+  const mins = (h, m) => (h || 0) * 60 + (m || 0);
+  const vD = v('vD') || 0, mD = v('mD') || 0, wD = v('wD') || 0;
+  const vMin = mins(v('vH'), v('vM'));
+  const mMin = mins(v('mH'), v('mM'));
+  const wMin = mins(v('wH'), v('wM'));
+  const sitMin = mins(v('sH'), v('sM'));
+
+  const vMET = vD * vMin * 8.0;
+  const mMET = mD * mMin * 4.0;
+  const wMET = wD * wMin * 3.3;
+  const total = vMET + mMET + wMET;
+  const anyDays = Math.min(7, vD + mD + wD);
+
+  let level;
+  if (total === 0) level = '未偵測到身體活動';
+  else if ((vD >= 3 && total >= 1500) || (anyDays >= 7 && total >= 3000)) level = '高活動量';
+  else if ((vD >= 3 && vMin >= 20) || (mD >= 5 && mMin >= 30) || (wD >= 5 && wMin >= 30) || (anyDays >= 5 && total >= 600)) level = '中度活動量';
+  else level = '低活動量';
+
+  $('ipaqOut').innerHTML =
+    row('劇烈活動 MET-min/週', Math.round(vMET).toLocaleString()) +
+    row('中等活動 MET-min/週', Math.round(mMET).toLocaleString()) +
+    row('走路 MET-min/週', Math.round(wMET).toLocaleString()) +
+    `<div class="row"><span>總活動量</span><span class="big">${Math.round(total).toLocaleString()} MET-min/週</span></div>` +
+    row('活動量等級', level) +
+    row('工作天坐著時間', (sitMin / 60).toFixed(1) + ' 小時／天');
+}
+['vD','vH','vM','mD','mH','mM','wD','wH','wM','sH','sM'].forEach(id => $(id).addEventListener('input', calcIPAQ));
+
+// initial render
+calcMoCA();
+calcPARQ();
+calcIPAQ();
+</script>
+</body>
+</html>
