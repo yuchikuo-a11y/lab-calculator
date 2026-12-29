@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>最大攝氧量（VO₂max）紀錄表</title>
+<style>
+  :root { --bg:#f5f6f2; --card:#fff; --ink:#2e2a26; --muted:#6b6a5e; --accent:#6e715b; --line:#dfe3d2; --ok:#4f6b2e; --head:#4c413c; --leaf:#c1d77b; --thatch:#8a6d3b; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI","Microsoft JhengHei","PingFang TC",sans-serif; background:var(--bg); color:var(--ink); line-height:1.5; }
+  header { background:var(--head); color:#fbfcfe; padding:18px 16px; }
+  header h1 { margin:0; font-size:1.35rem; }
+  header p { margin:4px 0 0; opacity:.85; font-size:.9rem; }
+  main { max-width:980px; margin:0 auto; padding:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:16px; }
+  .card h2 { margin:0 0 6px; font-size:1.05rem; }
+  .hint { color:var(--muted); font-size:.86rem; margin:0 0 10px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px 12px; }
+  label { display:flex; flex-direction:column; font-size:.88rem; color:#344054; gap:3px; }
+  input, select { font:inherit; padding:7px 9px; border:1px solid #cbd5e1; border-radius:8px; background:#fff; width:100%; }
+  input:focus, select:focus { outline:2px solid #93c5fd; border-color:var(--accent); }
+  .chk { flex-direction:row; align-items:center; gap:8px; }
+  .chk input { width:auto; }
+  table { width:100%; border-collapse:collapse; font-size:.9rem; }
+  th, td { border:1px solid var(--line); padding:4px 6px; text-align:center; }
+  th { background:#f4f5ef; position:sticky; top:0; }
+  td input { padding:4px 6px; text-align:center; }
+  td.note input { text-align:left; }
+  tr.hl td { background:#e6efc4; }
+  .scroll { max-height:620px; overflow:auto; border:1px solid var(--line); border-radius:8px; }
+  .result { margin-top:12px; padding:12px 14px; background:#f3f7e8; border-radius:10px; border:1px solid var(--leaf); }
+  .result .row { display:flex; justify-content:space-between; gap:12px; padding:3px 0; flex-wrap:wrap; }
+  .big { font-size:1.2rem; font-weight:700; color:var(--ok); }
+  .formula { font-family:ui-monospace,Menlo,Consolas,monospace; background:#eef0e6; padding:8px 10px; border-radius:8px; font-size:.85rem; white-space:pre-wrap; margin-top:10px; }
+  .btns { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  .btns button { font:inherit; padding:8px 14px; border-radius:999px; border:1px solid var(--accent); background:#fff; color:var(--ink); cursor:pointer; }
+  .btns button.primary { background:var(--accent); color:#fff; }
+  .btns button.danger { border-color:#b91c1c; color:#b91c1c; }
+  .warn { color:var(--thatch); font-size:.86rem; margin-top:8px; }
+  .rec { width:100%; }
+  .rec td, .rec th { font-size:.85rem; }
+  @media print { header, .btns, nav, .no-print { display:none !important; } .card { border:none; } .scroll { max-height:none; overflow:visible; } }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>最大攝氧量（VO₂max）紀錄表</h1>
+  <p>V5 Protocol：VO₂max（15 W／1 分鐘）・ 可直接輸入、計算並儲存在本機瀏覽器</p>
+</header>
+
+<main>
+
+  <div class="card">
+    <h2>基本資料</h2>
+    <p class="hint">資料只存在這台裝置的瀏覽器中，不會上傳。清除瀏覽器資料後紀錄會消失，請定期匯出 CSV。</p>
+    <div class="grid">
+      <label>姓名<input id="m_name" data-save type="text"></label>
+      <label>編號<input id="m_id" data-save type="text"></label>
+      <label>生日<input id="m_birth" data-save type="date"></label>
+      <label>測量日期<input id="m_date" data-save type="date"></label>
+      <label>性別
+        <select id="m_sex" data-save><option value="M">男</option><option value="F">女</option></select>
+      </label>
+      <label>年齡（歲，生日與日期皆填時自動計算）<input id="m_age" data-save type="number" min="1" step="1"></label>
+      <label>身高 (cm)<input id="m_height" data-save type="number" min="0" step="0.1"></label>
+      <label>體重 (kg)<input id="m_weight" data-save type="number" min="0" step="0.1"></label>
+      <label>握力 (kg，慣用手)<input id="m_grip" data-save type="number" min="0" step="0.1"></label>
+      <label>肌肉率 (%)<input id="m_muscle" data-save type="number" min="0" step="0.1"></label>
+      <label>體脂率 (%)<input id="m_fat" data-save type="number" min="0" step="0.1"></label>
+      <label>腰圍 (cm)<input id="m_waist" data-save type="number" min="0" step="0.1"></label>
+      <label>臀圍 (cm)<input id="m_hip" data-save type="number" min="0" step="0.1"></label>
+      <label>腰臀圍比<input id="m_whr" type="text" readonly></label>
+      <label>座椅高 (cm)<input id="m_seat" data-save type="number" min="0" step="0.1"></label>
+    </div>
+    <div class="grid" style="margin-top:10px">
+      <label class="chk"><input id="m_lying" data-save type="checkbox"> 臥床休息 5 分鐘</label>
+      <label class="chk"><input id="m_bp" data-save type="checkbox"> 測量臥姿 BP / HR / PWV</label>
+      <label class="chk"><input id="m_parq" data-save type="checkbox"> 已填寫 PAR-Q 與飲食頻率問卷（平板）</label>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>運動階段紀錄</h2>
+    <p class="hint">每階段填入心跳（HR）、主觀費力度（RPE）與備註。耗竭瓦數所在階段會以綠色標示。</p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>時段</th><th>時間</th><th>瓦數 (W)</th><th>HR</th><th>RPE</th><th>備註</th></tr></thead>
+        <tbody id="stageBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>測驗結束與調整</h2>
+    <div class="grid">
+      <label>座持前後<input id="p_seat_pre" data-save type="text" placeholder="前"></label>
+      <label>座持前後（後）<input id="p_seat_post" data-save type="text" placeholder="後"></label>
+      <label>手把前後<input id="p_hand_pre" data-save type="text" placeholder="前"></label>
+      <label>手把前後（後）<input id="p_hand_post" data-save type="text" placeholder="後"></label>
+      <label>手把高度 (cm)<input id="p_hand_h" data-save type="number" min="0" step="0.1"></label>
+      <label>耗竭 Watt（最後完成的階段）<input id="p_final_w" data-save type="number" min="0" step="15"></label>
+      <label>耗竭 HR (次/分)<input id="p_final_hr" data-save type="number" min="0" step="1"></label>
+      <label>總時間：分<input id="p_total_min" data-save type="number" min="0" step="1"></label>
+      <label>總時間：秒<input id="p_total_sec" data-save type="number" min="0" max="59" step="1"></label>
+      <label>腳踏車上測 HLa (mmol/L)<input id="p_hla" data-save type="number" min="0" step="0.1"></label>
+    </div>
+
+    <div class="result" id="vOut">請輸入性別、年齡、體重與耗竭 Watt</div>
+    <div class="formula">男：VO₂max = 10.51×W + 6.35×體重 − 10.49×年齡 + 519.3 (ml/min)
+女：VO₂max = 9.39×W + 7.7×體重 − 5.88×年齡 + 136.7 (ml/min)
+攝氧量百分比：W = [(總攝氧量 ml × X%) − 300] ÷ 12.5</div>
+  </div>
+
+  <div class="card no-print">
+    <h2>已儲存的紀錄</h2>
+    <div class="btns">
+      <button class="primary" id="btnSave">儲存這次紀錄</button>
+      <button id="btnNew">清空表單（新增受測者）</button>
+      <button id="btnCsv">匯出 CSV</button>
+      <button id="btnPrint">列印</button>
+    </div>
+    <p class="warn" id="saveMsg"></p>
+    <div class="scroll" style="margin-top:10px">
+      <table class="rec">
+        <thead><tr><th>儲存時間</th><th>姓名</th><th>編號</th><th>測量日期</th><th>VO₂max (ml/min)</th><th>耗竭 W</th><th></th></tr></thead>
+        <tbody id="recBody"><tr><td colspan="7">尚無紀錄</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const STORE = 'vo2max-records-v1';
+let currentId = null;
+
+// ---------- build stage table (matches the paper sheet) ----------
+const stages = [{ label: '0–4 分鐘', time: '03:30', w: null, range: '0–45 W' }];
+for (let k = 4; k <= 30; k++) {
+  const mm = String(k).padStart(2, '0');
+  stages.push({ label: `${k}–${k + 1} 分鐘`, time: `${mm}:30`, w: 60 + 15 * (k - 4) });
+}
+$('stageBody').innerHTML = stages.map((s, i) => `
+  <tr data-w="${s.w ?? ''}">
+    <td>${s.label}</td>
+    <td>${s.time}</td>
+    <td>${s.w === null ? s.range : s.w + ' W'}</td>
+    <td><input id="st_hr_${i}" data-save type="number" min="0" step="1"></td>
+    <td><input id="st_rpe_${i}" data-save type="number" min="6" max="20" step="1"></td>
+    <td class="note"><input id="st_note_${i}" data-save type="text"></td>
+  </tr>`).join('');
+
+// ---------- helpers ----------
+const num = id => { const x = parseFloat($(id).value); return isNaN(x) ? null : x; };
+const row = (label, val) => `<div class="row"><span>${label}</span><strong>${val}</strong></div>`;
+function ageFromDates() {
+  const b = $('m_birth').value, d = $('m_date').value;
+  if (!b || !d) return null;
+  const bd = new Date(b), td = new Date(d);
+  let a = td.getFullYear() - bd.getFullYear();
+  const m = td.getMonth() - bd.getMonth();
+  if (m < 0 || (m === 0 && td.getDate() < bd.getDate())) a--;
+  return a >= 0 ? a : null;
+}
+
+// ---------- calculations ----------
+function calcAll() {
+  // waist-hip ratio
+  const waist = num('m_waist'), hip = num('m_hip');
+  $('m_whr').value = (waist && hip) ? (waist / hip).toFixed(2) : '';
+
+  // VO2max
+  const sex = $('m_sex').value;
+  const age = ageFromDates() ?? num('m_age');
+  const kg = num('m_weight');
+  const W = num('p_final_w');
+  if ([age, kg, W].some(x => x === null)) {
+    $('vOut').innerHTML = '請輸入性別、年齡、體重與耗竭 Watt';
+  } else {
+    const vo2 = sex === 'M'
+      ? 10.51 * W + 6.35 * kg - 10.49 * age + 519.3
+      : 9.39 * W + 7.7 * kg - 5.88 * age + 136.7;
+    const w75 = (vo2 * 0.75 - 300) / 12.5;
+    const w60 = (vo2 * 0.60 - 300) / 12.5;
+    $('vOut').innerHTML =
+      `<div class="row"><span>最大攝氧量 VO₂max</span><span class="big">${vo2.toFixed(0)} ml/min</span></div>` +
+      row('相對攝氧量', (vo2 / kg).toFixed(2) + ' ml/kg/min') +
+      row('75% VO₂max 對應瓦數', w75.toFixed(0) + ' W') +
+      row('60% VO₂max 對應瓦數', w60.toFixed(0) + ' W') +
+      row('計算所用年齡', age + ' 歲');
+  }
+  document.querySelectorAll('#stageBody tr').forEach(tr =>
+    tr.classList.toggle('hl', tr.dataset.w !== '' && +tr.dataset.w === W));
+}
+document.addEventListener('input', calcAll);
+document.addEventListener('change', calcAll);
+
+// ---------- save / load ----------
+function readRecords() {
+  try { return JSON.parse(localStorage.getItem(STORE) || '[]'); } catch (e) { return []; }
+}
+function writeRecords(list) {
+  try { localStorage.setItem(STORE, JSON.stringify(list)); return true; }
+  catch (e) { return false; }
+}
+function collect() {
+  const data = {};
+  document.querySelectorAll('[data-save]').forEach(el => {
+    data[el.id] = el.type === 'checkbox' ? el.checked : el.value;
+  });
+  return data;
+}
+function fill(data) {
+  document.querySelectorAll('[data-save]').forEach(el => {
+    if (!(el.id in data)) { el.type === 'checkbox' ? el.checked = false : el.value = ''; return; }
+    el.type === 'checkbox' ? el.checked = !!data[el.id] : el.value = data[el.id];
+  });
+  calcAll();
+}
+function renderRecords() {
+  const list = readRecords();
+  const body = $('recBody');
+  if (!list.length) { body.innerHTML = '<tr><td colspan="7">尚無紀錄</td></tr>'; return; }
+  body.innerHTML = list.slice().reverse().map(r => `
+    <tr>
+      <td>${r.saved}</td>
+      <td>${r.data.m_name || ''}</td>
+      <td>${r.data.m_id || ''}</td>
+      <td>${r.data.m_date || ''}</td>
+      <td>${r.vo2 ?? ''}</td>
+      <td>${r.data.p_final_w || ''}</td>
+      <td>
+        <button onclick="loadRecord(${r.id})">載入</button>
+        <button onclick="deleteRecord(${r.id})">刪除</button>
+      </td>
+    </tr>`).join('');
+}
+function vo2Of(data) {
+  const kg = parseFloat(data.m_weight), W = parseFloat(data.p_final_w);
+  const age = (() => {
+    if (data.m_birth && data.m_date) {
+      const bd = new Date(data.m_birth), td = new Date(data.m_date);
+      let a = td.getFullYear() - bd.getFullYear();
+      const m = td.getMonth() - bd.getMonth();
+      if (m < 0 || (m === 0 && td.getDate() < bd.getDate())) a--;
+      return a;
+    }
+    return parseFloat(data.m_age);
+  })();
+  if ([kg, W, age].some(isNaN)) return '';
+  const v = data.m_sex === 'M'
+    ? 10.51 * W + 6.35 * kg - 10.49 * age + 519.3
+    : 9.39 * W + 7.7 * kg - 5.88 * age + 136.7;
+  return v.toFixed(0);
+}
+$('btnSave').addEventListener('click', () => {
+  const data = collect();
+  const list = readRecords();
+  const rec = {
+    id: currentId ?? Date.now(),
+    saved: new Date().toLocaleString('zh-TW', { hour12: false }),
+    data, vo2: vo2Of(data)
+  };
+  const idx = list.findIndex(r => r.id === rec.id);
+  if (idx >= 0) list[idx] = rec; else list.push(rec);
+  currentId = rec.id;
+  $('saveMsg').textContent = writeRecords(list)
+    ? `已儲存（${rec.saved}）。`
+    : '儲存失敗，瀏覽器可能不允許本機儲存，請改用匯出 CSV。';
+  renderRecords();
+});
+$('btnNew').addEventListener('click', () => {
+  if (!confirm('清空目前表單？未儲存的內容會消失。')) return;
+  currentId = null;
+  fill({});
+  $('saveMsg').textContent = '已清空，可輸入新受測者資料。';
+});
+window.loadRecord = id => {
+  const r = readRecords().find(x => x.id === id);
+  if (!r) return;
+  currentId = r.id;
+  fill(r.data);
+  $('saveMsg').textContent = `已載入紀錄（${r.saved}）。`;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+window.deleteRecord = id => {
+  if (!confirm('確定刪除此紀錄？刪除後無法復原。')) return;
+  writeRecords(readRecords().filter(x => x.id !== id));
+  if (currentId === id) currentId = null;
+  renderRecords();
+};
+$('btnCsv').addEventListener('click', () => {
+  const list = readRecords();
+  if (!list.length) { $('saveMsg').textContent = '沒有可匯出的紀錄。'; return; }
+  const keys = Object.keys(list[0].data);
+  const esc = s => `"${String(s ?? '').replace(/"/g, '""')}"`;
+  const lines = [['儲存時間', 'VO2max(ml/min)', ...keys].map(esc).join(',')];
+  list.forEach(r => lines.push([r.saved, r.vo2, ...keys.map(k => r.data[k])].map(esc).join(',')));
+  const blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'vo2max_紀錄.csv';
+  a.click();
+});
+$('btnPrint').addEventListener('click', () => window.print());
+
+// initial render
+renderRecords();
+calcAll();
+</script>
+</body>
+</html>
